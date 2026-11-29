@@ -12,9 +12,8 @@
  function iso(s){return typeof s==='string'&&/^\d{4}-\d\d-\d\dT/.test(s)&&!isNaN(Date.parse(s))&&new Date(s).toISOString()===s;}
  function valider(x){
   exact(x,['version','lundi','sourceMaj','creneaux']);
-  if(x.version!==1||!date(x.lundi)||lundi(x.lundi)!==x.lundi||!iso(x.sourceMaj)||!Array.isArray(x.creneaux)||x.creneaux.length>1200)throw Error('Semaine non valide.');
-  const ids=new Set();for(const c of x.creneaux){exact(c,['id','date','debut','fin','classes','pole','categorie','matiere','nature','souhaitees','prevues','restantes','ponctuel'].concat(Object.prototype.hasOwnProperty.call(c,'elevesInfo')?['elevesInfo']:[]));
-   if(c.elevesInfo!==undefined){const p=c.elevesInfo,ks=['effectif','ai','am','pap','ma','aiMa','amMa'];exact(p,ks.concat(['perimetre']));if(!['classes','selection'].includes(p.perimetre)||!ks.every(k=>Number.isInteger(p[k])&&p[k]>=0&&p[k]<=6000)||ks.some(k=>p[k]>p.effectif)||p.ai+p.am>p.effectif||p.aiMa>Math.min(p.ai,p.ma)||p.amMa>Math.min(p.am,p.ma)||p.aiMa+p.amMa>p.ma)throw Error('Compteurs élèves incorrects.');}
+  if((x.version!==1&&x.version!==2)||!date(x.lundi)||lundi(x.lundi)!==x.lundi||!iso(x.sourceMaj)||!Array.isArray(x.creneaux)||x.creneaux.length>1200)throw Error('Semaine non valide.');
+  const ids=new Set();for(const c of x.creneaux){exact(c,['id','date','debut','fin','classes','pole','categorie','matiere','nature','souhaitees','prevues','restantes','ponctuel']);
    if(typeof c.id!=='string'||!/^c[0-9]{1,5}$/.test(c.id)||ids.has(c.id))throw Error('Identifiant de créneau incorrect.');ids.add(c.id);
    if(!date(c.date)||c.date<x.lundi||c.date>plus(x.lundi,6)||!heure(c.debut)||!heure(c.fin)||c.fin<=c.debut)throw Error('Horaire de créneau incorrect.');
    if(!Array.isArray(c.classes)||!c.classes.length||c.classes.length>12||c.classes.some(k=>typeof k!=='string'||!/^[A-Z0-9][A-Z0-9 _+–-]{0,39}$/.test(k)))throw Error('Code de classe incorrect.');

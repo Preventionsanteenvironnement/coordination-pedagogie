@@ -18,17 +18,7 @@
       "souhaitees": 2,
       "prevues": 1,
       "restantes": 1,
-      "ponctuel": true,
-      "elevesInfo": {
-        "effectif": 5,
-        "ai": 3,
-        "am": 2,
-        "pap": 2,
-        "ma": 1,
-        "aiMa": 1,
-        "amMa": 0,
-        "perimetre": "classes"
-      }
+      "ponctuel": true
     },
     {
       "id": "c2",
