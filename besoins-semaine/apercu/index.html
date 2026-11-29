@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><meta name="robots" content="noindex,nofollow"><meta name="referrer" content="no-referrer"><title>Des élèves ont besoin d’appui</title><link rel="stylesheet" href="style.css?v=1"></head>
+<body><main class="app">
+<header><a class="brand" href="../../">CP <span>Coordination pédagogique</span></a><span id="mode" class="badge">Aperçu</span></header>
+<div class="content">
+ <p class="edt">Emplois du temps des AESH en cours de mise à jour</p>
+ <h1>Des élèves ont besoin d’appui</h1>
+ <p class="intro">Choisissez quand vous êtes disponible.</p>
+
+ <div class="week">
+  <button type="button" id="precedent" class="fleche" aria-label="Semaine précédente">‹</button>
+  <label class="milieu" for="semaine"><span id="titreSemaine" class="t1"></span><span id="periode" class="t2"></span><span class="t3">Toucher pour choisir une date</span><input id="semaine" type="date" aria-label="Choisir une date dans le calendrier"></label>
+  <button type="button" id="suivant" class="fleche" aria-label="Semaine suivante">›</button>
+ </div>
+
+ <p class="question">Quels jours ?</p><p class="aide">Vous pouvez en cocher plusieurs</p>
+ <div id="jours" class="choix" role="group" aria-label="Jours"></div>
+ <p class="question">À quel moment ?</p>
+ <div id="moments" class="choix" role="group" aria-label="Moment de la journée"></div>
+
+ <details class="plus"><summary>Plus de filtres</summary><div class="filters">
+  <label>Pôle<select id="pole"><option value="">Tous les pôles</option><option value="PSR_MELEC">PSR · MELEC</option><option value="AGORA">AGORA</option><option value="CAPA">CAPa</option><option value="MDA">Métiers d’art</option><option value="BTS">BTS</option></select></label>
+  <label>Classe<select id="classe"><option value="">Toutes les classes</option></select></label>
+  <label class="case"><input type="checkbox" id="couverts"> Voir aussi les besoins couverts</label>
+ </div></details>
+
+ <p id="resume" class="resume" aria-live="polite"></p>
+ <section id="resultats"></section>
+
+ <p class="tableau">Disponible ? Inscrivez votre prénom sur le tableau, en salle des personnels.</p>
+ <p id="connexion" class="connection" role="status">Connexion…</p><button type="button" id="actualiser" class="refresh">Actualiser</button>
+</div>
+<footer>Consultation uniquement · aucun nom d’élève ni d’AESH</footer>
+</main>
+<script src="../contrat.js?v=20261129-2"></script><script src="app.js?v=1"></script></body></html>
