@@ -175,6 +175,57 @@
       "prevues": 1,
       "restantes": 0,
       "ponctuel": true
+    },
+    {
+      "id": "c11",
+      "date": "2026-12-01",
+      "debut": "10:00",
+      "fin": "11:00",
+      "classes": [
+        "BTS1 SAM"
+      ],
+      "pole": "BTS",
+      "categorie": "cours",
+      "matiere": "Mathématiques",
+      "nature": "souhait",
+      "souhaitees": 2,
+      "prevues": 0,
+      "restantes": 2,
+      "ponctuel": true
+    },
+    {
+      "id": "c12",
+      "date": "2026-11-30",
+      "debut": "11:30",
+      "fin": "12:30",
+      "classes": [
+        "C2HORT"
+      ],
+      "pole": "CAPA",
+      "categorie": "cours",
+      "matiere": "Chef-d’œuvre",
+      "nature": "souhait",
+      "souhaitees": 3,
+      "prevues": 0,
+      "restantes": 3,
+      "ponctuel": true
+    },
+    {
+      "id": "c13",
+      "date": "2026-11-30",
+      "debut": "11:30",
+      "fin": "12:30",
+      "classes": [
+        "C2HORT"
+      ],
+      "pole": "CAPA",
+      "categorie": "cours",
+      "matiere": "Français langue étrangère",
+      "nature": "souhait",
+      "souhaitees": 1,
+      "prevues": 0,
+      "restantes": 1,
+      "ponctuel": true
     }
   ]
 }

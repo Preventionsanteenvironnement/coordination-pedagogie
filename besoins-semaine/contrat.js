@@ -1,8 +1,8 @@
 /* Format partagé site / UBEO. Aucun dossier élève, nom de personnel ou texte libre. */
 (function(root,factory){'use strict';const api=factory();if(typeof module==='object'&&module.exports)module.exports=api;else root.CPBesoins=api;})(typeof globalThis!=='undefined'?globalThis:this,function(){
  'use strict';
- const categories=['cours','exam','sortie','pfmp'],natures=['souhait','ponctuel','remplacement','structurel','evenement'],poles=['PSR_MELEC','AGORA','CAPA','MDA',''];
- const matieres=['Cours','Mathématiques','Français','Histoire-géographie','PSE','Espagnol','Anglais','EPS','Sciences','Enseignement professionnel','Arts appliqués','Accompagnement'];
+ const categories=['cours','exam','sortie','pfmp'],natures=['souhait','ponctuel','remplacement','structurel','evenement'],poles=['PSR_MELEC','AGORA','CAPA','MDA','BTS',''];
+ const matieres=['Cours','Mathématiques','Français','Histoire-géographie','PSE','Espagnol','Anglais','EPS','Sciences','Enseignement professionnel','Arts appliqués','Accompagnement','Français langue étrangère','Chef-d’œuvre','Co-enseignement français','Co-enseignement mathématiques'];
  function date(s){return typeof s==='string'&&/^\d{4}-\d\d-\d\d$/.test(s)&&!isNaN(Date.parse(s+'T12:00:00Z'))&&new Date(s+'T12:00:00Z').toISOString().slice(0,10)===s;}
  function plus(s,n){return new Date(Date.parse(s+'T12:00:00Z')+n*864e5).toISOString().slice(0,10);}
  function lundi(s){if(!date(s))throw Error('Date incorrecte.');const j=new Date(s+'T12:00:00Z').getUTCDay();return plus(s,-((j+6)%7));}
@@ -21,7 +21,8 @@
   }
   if(JSON.stringify(x).length>700000)throw Error('Semaine trop volumineuse.');return JSON.parse(JSON.stringify(x));
  }
- function matiere(v){const s=String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+ function matiere(v){const s=String(v||'').normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[œŒ]/g,'oe').toLowerCase();
+  if(/\bfle\b|francais langue/.test(s))return 'Français langue étrangère';if(/chef.*oeuvre|\bcdo\b/.test(s))return 'Chef-d’œuvre';if(/co.ens|co enseign/.test(s)&&/math/.test(s))return 'Co-enseignement mathématiques';if(/co.ens|co enseign/.test(s)&&/franc/.test(s))return 'Co-enseignement français';
   if(/math/.test(s))return 'Mathématiques';if(/franc/.test(s))return 'Français';if(/hist|geo/.test(s))return 'Histoire-géographie';if(/\bpse\b|prevent/.test(s))return 'PSE';if(/espagn/.test(s))return 'Espagnol';if(/angl/.test(s))return 'Anglais';if(/\beps\b|sport|physique.*educ/.test(s))return 'EPS';if(/scien|chim|phys/.test(s))return 'Sciences';if(/art.*appl/.test(s))return 'Arts appliqués';if(/pro|atelier|elect|melec|agora|techni/.test(s))return 'Enseignement professionnel';return 'Cours';}
  return {valider,date,lundi,plus,matiere,categories,matieres,poles};
 });
