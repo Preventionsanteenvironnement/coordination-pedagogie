@@ -30,10 +30,12 @@
   for(const c of tri){const p=out.find(x=>x.date===c.date&&x.fin===c.debut&&x.classes.join()===c.classes.join()&&x.matiere===c.matiere&&x.nature===c.nature&&x.categorie===c.categorie&&x.souhaitees===c.souhaitees&&x.prevues===c.prevues&&x.pole===c.pole);
    if(p)p.fin=c.fin;else out.push(Object.assign({},c));}
   return out.sort((a,b)=>a.date.localeCompare(b.date)||a.debut.localeCompare(b.debut)||a.classes.join().localeCompare(b.classes.join()));}
+ /* 29/11/2026 (Brahim : « c'est l'élève qui est au centre ») : vocabulaire des textes officiels,
+    circulaire n° 2017-084 — on accompagne des élèves ; « il manque 2 AESH » n'est plus employé. */
  function texteBesoin(c,g){
-  if(g==='souhait')return c.souhaitees?'L’enseignant souhaite '+c.souhaitees+' AESH':'Souhait sans nombre précisé';
-  if(c.categorie==='sortie'&&c.souhaitees===0)return 'Besoin en AESH à préciser';
-  return c.restantes?'Il manque '+c.restantes+' AESH':'Besoin couvert';}
+  if(g==='souhait')return c.souhaitees?'Accompagnement souhaité : '+c.souhaitees+' AESH':'Accompagnement à préciser';
+  if(c.categorie==='sortie'&&c.souhaitees===0)return 'Accompagnement à préciser';
+  return c.restantes?'Accompagnement à assurer : '+c.restantes+' AESH':'Accompagnement assuré';}
  function boutons(id,liste,actif,clic){$(id).innerHTML=liste.map(([k,t])=>`<button type="button" data-k="${esc(k)}" aria-pressed="${actif(k)}">${esc(t)}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('[data-k]');if(b){clic(b.dataset.k);rendre();}};}
 
  function rendre(){
