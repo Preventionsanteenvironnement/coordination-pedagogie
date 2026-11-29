@@ -36,7 +36,10 @@
       "souhaitees": 1,
       "prevues": 0,
       "restantes": 1,
-      "ponctuel": true
+      "ponctuel": true,
+      "numero": "Urgence 1",
+      "salle": "SALLE 118",
+      "partielle": true
     },
     {
       "id": "c3",
@@ -71,7 +74,9 @@
       "souhaitees": 2,
       "prevues": 0,
       "restantes": 2,
-      "ponctuel": true
+      "ponctuel": true,
+      "numero": "CCF 1",
+      "salle": "SALLE 114"
     },
     {
       "id": "c5",
