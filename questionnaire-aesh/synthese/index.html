@@ -7,66 +7,107 @@
 <meta name="robots" content="noindex, nofollow">
 <style>
 :root{
-  --encre:#16233a; --doux:#5a6a81; --pale:#8d9bb0; --ligne:#e2e8f1;
-  --fond:#f5f7fb; --carte:#ffffff; --accent:#2f5d8f; --accent2:#3f8f7a; --alerte:#9c4a3c;
+  --surface:#fcfcfb; --carte:#ffffff; --encre:#0b0b0b; --second:#52514e; --pale:#86847e;
+  --ligne:#e6e4df; --piste:#cde2fb; --accent:#2a78d6; --alerte:#c7391e;
 }
-@media print{ :root{--fond:#fff} body{background:#fff} .page{box-shadow:none;margin:0} @page{size:A4;margin:12mm 12mm} .bloc,.constat,.decision{break-inside:avoid} }
+@media (prefers-color-scheme:dark){ :root:not([data-theme="light"]){
+  --surface:#1a1a19;--carte:#232321;--encre:#f0efec;--second:#c3c2b7;--pale:#908e86;
+  --ligne:#36352f;--piste:#184f95;--accent:#3987e5;--alerte:#e66767} }
+:root[data-theme="dark"]{--surface:#1a1a19;--carte:#232321;--encre:#f0efec;--second:#c3c2b7;--pale:#908e86;
+  --ligne:#36352f;--piste:#184f95;--accent:#3987e5;--alerte:#e66767}
+@media print{
+  :root{--surface:#fff;--carte:#fff}
+  @page{size:A4;margin:10mm}
+  .carte,.decision,.mot,.hero{break-inside:avoid}
+  details.table{display:none}
+}
 *{box-sizing:border-box}
-body{margin:0;background:var(--fond);color:var(--encre);
+body{margin:0;background:var(--surface);color:var(--encre);font-size:14px;line-height:1.5;
   font-family:"Plus Jakarta Sans",-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
-  line-height:1.5;-webkit-font-smoothing:antialiased;font-size:14px}
-.page{max-width:820px;margin:0 auto;padding:0 20px 60px}
-header{padding:30px 0 20px;border-bottom:3px solid var(--encre)}
-.dest{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:800;margin:0 0 10px}
-h1{font-size:27px;line-height:1.2;margin:0 0 8px;letter-spacing:-.02em}
-.sous{color:var(--doux);margin:0 0 16px;font-size:16px}
-.meta{color:var(--pale);font-size:13px;margin:0}
-.chiffres{display:grid;grid-template-columns:repeat(4,1fr);gap:1px;background:var(--ligne);
-  border:1px solid var(--ligne);margin:26px 0 8px}
-.chiffre{background:var(--carte);padding:12px 12px;text-align:center}
-.chiffre b{display:block;font-size:25px;line-height:1.1;letter-spacing:-.02em}
-.chiffre span{display:block;font-size:11.5px;color:var(--doux);margin-top:5px;line-height:1.35}
-h2{font-size:12px;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);
-  margin:26px 0 12px;padding-bottom:6px;border-bottom:1px solid var(--ligne);font-weight:800}
-.constat{background:var(--carte);border-left:4px solid var(--accent);padding:14px 18px;margin:0 0 10px}
-.constat h3{margin:0 0 5px;font-size:17px;letter-spacing:-.01em}
-.constat p{margin:0 0 9px}
-.constat .preuve{margin:0;color:var(--doux);font-size:13.5px;border-top:1px dashed var(--ligne);padding-top:9px}
-.bloc{background:var(--carte);border:1px solid var(--ligne);padding:16px 18px;margin:0 0 11px}
-.bloc h3{margin:0 0 4px;font-size:17px;letter-spacing:-.01em}
-.question{margin:0 0 12px;color:var(--pale);font-size:13px;font-style:italic}
-.barres{display:flex;flex-direction:column;gap:5px}
-.barre{display:grid;grid-template-columns:1fr 150px 54px;align-items:center;gap:12px;font-size:13.5px}
-.barre .lib{color:var(--doux);text-align:right}
-.barre.fort .lib{color:var(--encre);font-weight:600}
-.piste{background:#eef2f8;height:11px;border-radius:7px;overflow:hidden}
-.piste i{display:block;height:100%;border-radius:7px;background:#b9c7da}
-.barre.fort .piste i{background:var(--accent)}
-.val{font-weight:800;font-variant-numeric:tabular-nums;font-size:15px}
-.val small{font-weight:600;color:var(--pale);font-size:11px}
-.note{margin:11px 0 0;font-size:12px;color:var(--pale);line-height:1.45}
-.decision{background:var(--carte);border:1px solid var(--ligne);border-top:3px solid var(--accent2);
-  padding:15px 18px;margin:0 0 10px;display:grid;grid-template-columns:1fr 112px;gap:18px;align-items:start}
-.decision h3{margin:0 0 7px;font-size:17px;letter-spacing:-.01em}
-.decision p{margin:0 0 9px}
-.decision .dl{font-size:12.5px;color:var(--doux);margin:0}
+  -webkit-font-smoothing:antialiased}
+.page{max-width:900px;margin:0 auto;padding:0 18px 48px}
+header{padding:20px 0 12px}
+.dest{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);font-weight:800;margin:0 0 8px}
+h1{font-size:25px;line-height:1.2;margin:0 0 5px;letter-spacing:-.02em}
+.sous{color:var(--second);margin:0 0 4px;font-size:14px}
+.meta{color:var(--pale);font-size:12px;margin:0}
+
+/* chiffre héros */
+.hero{display:grid;grid-template-columns:auto 1fr;gap:24px;align-items:center;
+  background:var(--carte);border:1px solid var(--ligne);border-left:5px solid var(--accent);
+  padding:18px 22px;margin:14px 0 10px}
+.hero .gros{font-size:52px;font-weight:800;line-height:.95;letter-spacing:-.04em;color:var(--accent);white-space:nowrap}
+.hero .gros small{display:block;font-size:13px;font-weight:700;color:var(--second);letter-spacing:0;margin-top:5px}
+.hero p{margin:0;font-size:17px;line-height:1.4}
+.hero .appui{margin-top:6px;font-size:13px;color:var(--second)}
+.pers{display:flex;gap:3px;margin-top:9px}
+.pers i{width:11px;height:11px;border-radius:50%;background:var(--piste);display:block}
+.pers i.on{background:var(--accent)}
+
+/* tuiles */
+.tuiles{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:0 0 6px}
+.tuile{background:var(--carte);border:1px solid var(--ligne);padding:12px 14px}
+.tuile b{display:block;font-size:24px;font-weight:800;letter-spacing:-.03em;line-height:1.1}
+.tuile b em{font-style:normal;font-size:14px;font-weight:700;color:var(--pale)}
+.tuile span{display:block;font-size:12px;color:var(--second);margin-top:4px;line-height:1.35}
+.tuile.bas b{color:var(--alerte)}
+
+h2{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:var(--accent);
+  margin:19px 0 9px;font-weight:800}
+.carte{background:var(--carte);border:1px solid var(--ligne);padding:14px 16px;margin:0 0 9px}
+.carte h3{margin:0 0 10px;font-size:15.5px;letter-spacing:-.01em}
+.jauges{display:flex;flex-direction:column;gap:4px}
+.jauge{display:grid;grid-template-columns:1fr 170px 26px;align-items:center;gap:12px;font-size:13px}
+.jauge .nom{text-align:right;color:var(--second)}
+.piste{background:var(--piste);height:12px;border-radius:6px;overflow:hidden}
+.piste i{display:block;height:100%;border-radius:6px}
+.jauge .n{font-weight:800;font-size:15px;font-variant-numeric:tabular-nums;text-align:right}
+.reste{margin:10px 0 0;font-size:12px;color:var(--pale)}
+.lecture{margin:10px 0 0;font-size:13.5px;color:var(--encre);border-top:1px solid var(--ligne);padding-top:11px}
+.lecture::before{content:"→ ";color:var(--accent);font-weight:800}
+details.table{margin-top:9px;font-size:12px;color:var(--second)}
+details.table summary{cursor:pointer;color:var(--pale)}
+details.table table{border-collapse:collapse;margin-top:7px;width:100%}
+details.table th,details.table td{border:1px solid var(--ligne);padding:3px 7px;text-align:left}
+
+/* décisions */
+.decisions{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.decision{background:var(--carte);border:1px solid var(--ligne);border-top:3px solid var(--accent);
+  padding:13px 15px;margin:0}
+.decision h3{margin:0 0 5px;font-size:15px;letter-spacing:-.01em}
+.decision p{margin:0 0 7px;font-size:12.5px;line-height:1.45}
+.decision .dl{font-size:11.5px;color:var(--second);margin:0 0 3px}
 .decision .dl b{color:var(--encre)}
-.demande{text-align:center;background:#f0f6f4;border:1px solid #d8e8e2;padding:12px 8px}
-.demande b{display:block;font-size:22px;color:var(--accent2);line-height:1.1}
-.demande span{display:block;font-size:10.5px;color:var(--doux);margin-top:4px;line-height:1.3}
-.mots{columns:2;column-gap:16px}
-.mot{break-inside:avoid;background:var(--carte);border:1px solid var(--ligne);padding:10px 12px;margin:0 0 8px}
-.mot .th{display:block;font-size:10.5px;letter-spacing:.1em;text-transform:uppercase;
-  color:var(--accent);font-weight:800;margin-bottom:6px}
-.mot p{margin:0;font-size:12px;line-height:1.42;color:var(--encre)}
-.mot.alerte{border-color:#e4c9c3;border-left:3px solid var(--alerte)}
+.barre-d{display:grid;grid-template-columns:1fr;gap:5px;margin:9px 0 10px}
+.meter{display:block;background:var(--piste);height:10px;border-radius:5px;overflow:hidden}
+.meter i{display:block;height:100%;border-radius:5px;background:var(--accent)}
+.barre-d b{font-size:13px;font-weight:800}
+
+/* citations */
+.mots{columns:3;column-gap:10px}
+.mot{break-inside:avoid;background:var(--carte);border:1px solid var(--ligne);padding:9px 11px;margin:0 0 7px}
+.mot .th{display:block;font-size:10px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:800;margin-bottom:5px}
+.mot p{margin:0;font-size:12px;line-height:1.42}
+.mot.alerte{border-left:3px solid var(--alerte)}
 .mot.alerte .th{color:var(--alerte)}
-footer{margin-top:26px;padding-top:14px;border-top:1px solid var(--ligne);color:var(--pale);font-size:12px;line-height:1.5}
-@media (max-width:720px){
-  .chiffres{grid-template-columns:repeat(2,1fr)}
+footer{margin-top:12px;padding-top:9px;border-top:1px solid var(--ligne);color:var(--pale);font-size:10.5px;line-height:1.45;columns:2;column-gap:18px}
+@media (max-width:760px){
+  .tuiles{grid-template-columns:1fr}
   .mots{columns:1}
-  .barre{grid-template-columns:1fr 70px 48px;gap:8px;font-size:12.5px}
-  .decision{grid-template-columns:1fr}
+  .decisions{grid-template-columns:1fr}
+  .hero{grid-template-columns:1fr;gap:12px;padding:18px}
+  .hero .gros{font-size:46px}
+  .jauge{grid-template-columns:1fr 84px 24px;gap:8px;font-size:12px}
+  h1{font-size:21px}
+}
+/* Chrome rend l'A4 à ~711 px : la règle mobile ci-dessus s'y déclencherait. On rétablit la grille à l'impression. */
+@media print{
+  .tuiles{grid-template-columns:repeat(3,1fr)}
+  .mots{columns:3}
+  .decisions{grid-template-columns:repeat(3,1fr)}
+  .hero{grid-template-columns:auto 1fr;gap:22px;padding:16px 20px}
+  .hero .gros{font-size:50px}
+  .jauge{grid-template-columns:1fr 150px 26px;gap:12px;font-size:12.5px}
   h1{font-size:24px}
 }
 </style>
@@ -76,258 +117,188 @@ footer{margin-top:26px;padding-top:14px;border-top:1px solid var(--ligne);color:
 <header>
   <p class="dest">Madame la Proviseure</p>
   <h1>Accompagner les élèves : ce que disent les AESH</h1>
-  <p class="sous">Synthèse du questionnaire de l'équipe AESH — cité scolaire René Pellet</p>
-  <p class="meta">Brahim MECHERI — référent du pôle PSR · MELEC · état au dimanche 29 novembre 2026 à 08 h 52</p>
+  <p class="sous">Questionnaire de l'équipe AESH — cité scolaire René Pellet</p>
+  <p class="meta">Brahim MECHERI — référent du pôle PSR · MELEC · 13 réponses · état au 29 novembre 2026 à 08 h 52</p>
 </header>
 
-<div class="chiffres">
-  <div class="chiffre"><b>13</b><span>questionnaires reçus</span></div>
-  <div class="chiffre"><b>13</b><span>complets, sur les 16 questions</span></div>
-  <div class="chiffre"><b>3/4</b><span>liens personnels utilisés par les absentes</span></div>
-  <div class="chiffre"><b>15</b><span>propositions écrites</span></div>
+<div class="hero">
+  <div class="gros">11<em style="font-style:normal;font-size:26px;color:var(--pale)">/13</em>
+    <small>AESH</small></div>
+  <div>
+    <p>entrent dans une classe sans savoir de quoi les élèves ont besoin, ni ce qui est prévu pour eux.</p>
+    <p class="appui">C'est, de loin, la première difficulté citée.</p>
+    <div class="pers" aria-hidden="true"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></div>
+  </div>
 </div>
 
-<h2>Ce que l'on retient</h2>
-<article class="constat">
-  <h3>Elles s'organisent entre elles</h3>
-  <p>L'information circule horizontalement, d'AESH à AESH, bien plus que par la ligne de coordination. Ce n'est pas un défaut d'organisation : c'est l'organisation réelle, et elle tient.</p>
-  <p class="preuve">10 sur 13 s'informent auprès des autres AESH ; 2 auprès de leur coordonnateur. Quand un élève est absent, une seule sur treize appelle son coordonnateur.</p>
-</article>
-<article class="constat">
-  <h3>Ce qui manque, c'est l'information sur l'élève</h3>
-  <p>Elles ne demandent ni plus de moyens ni moins de travail. Elles demandent de savoir, avant d'entrer dans la classe, de quoi l'élève a besoin et ce qui est prévu pour lui.</p>
-  <p class="preuve">11 sur 13 citent « ne pas connaître leurs besoins et les aides prévues » comme première difficulté. 10 sur 13 disent qu'il leur manque des informations sur l'élève quand elles ne savent pas comment intervenir.</p>
-</article>
-<article class="constat">
-  <h3>Les temps de concertation manquent, et ne se rattrapent pas</h3>
-  <p>La demande la plus constante porte sur le temps d'échange avec les enseignants — avant le cours, pas après. Plusieurs signalent des réunions utiles tenues à des heures où aucune AESH ne pouvait venir.</p>
-  <p class="preuve">La collaboration avec les enseignants arrive en tête des sujets à traiter en priorité (7 sur 13). 8 sur 13 demandent un temps d'échange régulier avec l'enseignant.</p>
-</article>
+<div class="tuiles">
+<div class="tuile"><b>10<em> / 13</em></b><span>s'informent auprès des autres AESH</span></div>
+<div class="tuile bas"><b>2<em> / 13</em></b><span>s'informent auprès de leur coordonnateur</span></div>
+<div class="tuile"><b>9<em> / 13</em></b><span>veulent une fiche courte sur l'élève</span></div>
+</div>
 
 <h2>Ce que disent les chiffres</h2>
-<section class="bloc">
-  <h3>Où elles prennent l'information aujourd'hui</h3>
-  <p class="question">« Quels moyens vous permettent aujourd’hui d’obtenir les informations nécessaires à votre organisation ? »</p>
-  <div class="barres">
-    <div class="barre fort">
-      <span class="lib">Les échanges avec les autres AESH</span>
-      <span class="piste"><i style="width:100%"></i></span>
-      <span class="val">10<small>/13</small></span>
+<section class="carte">
+  <h3>Où elles prennent l'information</h3>
+  <div class="jauges">
+    <div class="jauge" title="Les échanges avec les autres AESH — 10 personnes sur 13">
+      <span class="nom">Les échanges avec les autres AESH</span>
+      <span class="piste"><i style="width:100%;background:#256abf"></i></span>
+      <span class="n">10</span>
     </div>
-    <div class="barre fort">
-      <span class="lib">Les emplois du temps affichés</span>
-      <span class="piste"><i style="width:70%"></i></span>
-      <span class="val">7<small>/13</small></span>
+    <div class="jauge" title="Les emplois du temps affichés — 7 personnes sur 13">
+      <span class="nom">Les emplois du temps affichés</span>
+      <span class="piste"><i style="width:70%;background:#2a78d6"></i></span>
+      <span class="n">7</span>
     </div>
-    <div class="barre fort">
-      <span class="lib">Les groupes de messagerie entre collègues</span>
-      <span class="piste"><i style="width:70%"></i></span>
-      <span class="val">7<small>/13</small></span>
+    <div class="jauge" title="Les groupes de messagerie entre collègues — 7 personnes sur 13">
+      <span class="nom">Les groupes de messagerie entre collègues</span>
+      <span class="piste"><i style="width:70%;background:#2a78d6"></i></span>
+      <span class="n">7</span>
     </div>
-    <div class="barre fort">
-      <span class="lib">Les échanges avec les enseignants</span>
-      <span class="piste"><i style="width:70%"></i></span>
-      <span class="val">7<small>/13</small></span>
+    <div class="jauge" title="Les échanges avec les enseignants — 7 personnes sur 13">
+      <span class="nom">Les échanges avec les enseignants</span>
+      <span class="piste"><i style="width:70%;background:#2a78d6"></i></span>
+      <span class="n">7</span>
     </div>
-    <div class="barre">
-      <span class="lib">Les tableaux spécifiques aux CCF ou aux sorties</span>
-      <span class="piste"><i style="width:40%"></i></span>
-      <span class="val">4<small>/13</small></span>
+    <div class="jauge" title="Les tableaux spécifiques aux CCF ou aux sorties — 4 personnes sur 13">
+      <span class="nom">Les tableaux spécifiques aux CCF ou aux sorties</span>
+      <span class="piste"><i style="width:40%;background:#5598e7"></i></span>
+      <span class="n">4</span>
     </div>
-    <div class="barre">
-      <span class="lib">Les échanges avec mon coordonnateur</span>
-      <span class="piste"><i style="width:20%"></i></span>
-      <span class="val">2<small>/13</small></span>
+    <div class="jauge" title="Les échanges avec mon coordonnateur — 2 personnes sur 13">
+      <span class="nom">Les échanges avec mon coordonnateur</span>
+      <span class="piste"><i style="width:20%;background:#6da7ec"></i></span>
+      <span class="n">2</span>
     </div></div>
-  <p class="note">Plusieurs réponses possibles. Lecture : nombre de personnes sur les 13 qui ont répondu à cette question.</p>
+  
+  <p class="lecture">L'information circule d'AESH à AESH. La ligne de coordination arrive en dernier.</p>
+  <details class="table"><summary>Les chiffres</summary><table>
+    <tr><th>Réponse</th><th>Personnes</th><th>Sur</th></tr>
+    <tr><td>Les échanges avec les autres AESH</td><td>10</td><td>13</td></tr><tr><td>Les emplois du temps affichés</td><td>7</td><td>13</td></tr><tr><td>Les groupes de messagerie entre collègues</td><td>7</td><td>13</td></tr><tr><td>Les échanges avec les enseignants</td><td>7</td><td>13</td></tr><tr><td>Les tableaux spécifiques aux CCF ou aux sorties</td><td>4</td><td>13</td></tr><tr><td>Les échanges avec mon coordonnateur</td><td>2</td><td>13</td></tr>
+  </table><p>Question posée : « Quels moyens vous permettent aujourd’hui d’obtenir les informations nécessaires à votre organisation ? »</p></details>
 </section>
-<section class="bloc">
-  <h3>Ce qui les aiderait avant d'intervenir auprès d'élèves qu'elles connaissent peu</h3>
-  <p class="question">« Qu’est-ce qui vous aiderait le plus avant une intervention auprès d’élèves que vous connaissez peu ? »</p>
-  <div class="barres">
-    <div class="barre fort">
-      <span class="lib">Un échange avec l’AESH habituelle</span>
-      <span class="piste"><i style="width:100%"></i></span>
-      <span class="val">10<small>/13</small></span>
+<section class="carte">
+  <h3>Ce qui les aiderait avant d'intervenir</h3>
+  <div class="jauges">
+    <div class="jauge" title="Un échange avec l’AESH habituelle — 10 personnes sur 13">
+      <span class="nom">Un échange avec l’AESH habituelle</span>
+      <span class="piste"><i style="width:100%;background:#256abf"></i></span>
+      <span class="n">10</span>
     </div>
-    <div class="barre fort">
-      <span class="lib">Une fiche courte sur les besoins et les aides prévues</span>
-      <span class="piste"><i style="width:90%"></i></span>
-      <span class="val">9<small>/13</small></span>
+    <div class="jauge" title="Une fiche courte sur les besoins et les aides prévues — 9 personnes sur 13">
+      <span class="nom">Une fiche courte sur les besoins et les aides prévues</span>
+      <span class="piste"><i style="width:90%;background:#256abf"></i></span>
+      <span class="n">9</span>
     </div>
-    <div class="barre fort">
-      <span class="lib">Un échange avec l’enseignant</span>
-      <span class="piste"><i style="width:80%"></i></span>
-      <span class="val">8<small>/13</small></span>
+    <div class="jauge" title="Un échange avec l’enseignant — 8 personnes sur 13">
+      <span class="nom">Un échange avec l’enseignant</span>
+      <span class="piste"><i style="width:80%;background:#2a78d6"></i></span>
+      <span class="n">8</span>
     </div>
-    <div class="barre">
-      <span class="lib">Connaître l’activité et les objectifs du cours</span>
-      <span class="piste"><i style="width:40%"></i></span>
-      <span class="val">4<small>/13</small></span>
+    <div class="jauge" title="Connaître l’activité et les objectifs du cours — 4 personnes sur 13">
+      <span class="nom">Connaître l’activité et les objectifs du cours</span>
+      <span class="piste"><i style="width:40%;background:#5598e7"></i></span>
+      <span class="n">4</span>
     </div>
-    <div class="barre">
-      <span class="lib">Être prévenu(e) suffisamment tôt</span>
-      <span class="piste"><i style="width:30%"></i></span>
-      <span class="val">3<small>/13</small></span>
+    <div class="jauge" title="Être prévenu(e) suffisamment tôt — 3 personnes sur 13">
+      <span class="nom">Être prévenu(e) suffisamment tôt</span>
+      <span class="piste"><i style="width:30%;background:#5598e7"></i></span>
+      <span class="n">3</span>
     </div>
-    <div class="barre">
-      <span class="lib">Des indications sur les modalités de mise en œuvre du PPS</span>
-      <span class="piste"><i style="width:10%"></i></span>
-      <span class="val">1<small>/13</small></span>
-    </div>
-    <div class="barre">
-      <span class="lib">Découvrir la classe ou l’atelier à l’avance</span>
-      <span class="piste"><i style="width:10%"></i></span>
-      <span class="val">1<small>/13</small></span>
-    </div>
-    <div class="barre">
-      <span class="lib">Connaître les consignes de sécurité utiles</span>
-      <span class="piste"><i style="width:10%"></i></span>
-      <span class="val">1<small>/13</small></span>
+    <div class="jauge" title="Des indications sur les modalités de mise en œuvre du PPS — 1 personne sur 13">
+      <span class="nom">Des indications sur les modalités de mise en œuvre du PPS</span>
+      <span class="piste"><i style="width:10%;background:#6da7ec"></i></span>
+      <span class="n">1</span>
     </div></div>
-  <p class="note">Trois réponses maximum. Lecture : nombre de personnes sur les 13 qui ont répondu à cette question.</p>
+  <p class="reste">2 autres propositions, citées par 1 personne au plus.</p>
+  <p class="lecture">Elles ne demandent pas des moyens : elles demandent à savoir.</p>
+  <details class="table"><summary>Les chiffres</summary><table>
+    <tr><th>Réponse</th><th>Personnes</th><th>Sur</th></tr>
+    <tr><td>Un échange avec l’AESH habituelle</td><td>10</td><td>13</td></tr><tr><td>Une fiche courte sur les besoins et les aides prévues</td><td>9</td><td>13</td></tr><tr><td>Un échange avec l’enseignant</td><td>8</td><td>13</td></tr><tr><td>Connaître l’activité et les objectifs du cours</td><td>4</td><td>13</td></tr><tr><td>Être prévenu(e) suffisamment tôt</td><td>3</td><td>13</td></tr><tr><td>Des indications sur les modalités de mise en œuvre du PPS</td><td>1</td><td>13</td></tr><tr><td>Découvrir la classe ou l’atelier à l’avance</td><td>1</td><td>13</td></tr><tr><td>Connaître les consignes de sécurité utiles</td><td>1</td><td>13</td></tr>
+  </table><p>Question posée : « Qu’est-ce qui vous aiderait le plus avant une intervention auprès d’élèves que vous connaissez peu ? »</p></details>
 </section>
-<section class="bloc">
-  <h3>Ce qu'elles veulent traiter en priorité lors des prochaines réunions</h3>
-  <p class="question">« Quelles améliorations souhaiteriez-vous voir traiter en priorité lors de nos prochaines réunions ? »</p>
-  <div class="barres">
-    <div class="barre fort">
-      <span class="lib">La collaboration avec les enseignants</span>
-      <span class="piste"><i style="width:100%"></i></span>
-      <span class="val">7<small>/13</small></span>
+<section class="carte">
+  <h3>Ce qu'elles veulent traiter en priorité</h3>
+  <div class="jauges">
+    <div class="jauge" title="La collaboration avec les enseignants — 7 personnes sur 13">
+      <span class="nom">La collaboration avec les enseignants</span>
+      <span class="piste"><i style="width:100%;background:#256abf"></i></span>
+      <span class="n">7</span>
     </div>
-    <div class="barre fort">
-      <span class="lib">L’accompagnement vers l’autonomie</span>
-      <span class="piste"><i style="width:86%"></i></span>
-      <span class="val">6<small>/13</small></span>
+    <div class="jauge" title="L’accompagnement vers l’autonomie — 6 personnes sur 13">
+      <span class="nom">L’accompagnement vers l’autonomie</span>
+      <span class="piste"><i style="width:86%;background:#2a78d6"></i></span>
+      <span class="n">6</span>
     </div>
-    <div class="barre fort">
-      <span class="lib">L’observation et la transmission des progrès</span>
-      <span class="piste"><i style="width:57%"></i></span>
-      <span class="val">4<small>/13</small></span>
+    <div class="jauge" title="L’observation et la transmission des progrès — 4 personnes sur 13">
+      <span class="nom">L’observation et la transmission des progrès</span>
+      <span class="piste"><i style="width:57%;background:#3987e5"></i></span>
+      <span class="n">4</span>
     </div>
-    <div class="barre fort">
-      <span class="lib">La préparation des ESS et des GEVA-Sco</span>
-      <span class="piste"><i style="width:57%"></i></span>
-      <span class="val">4<small>/13</small></span>
+    <div class="jauge" title="La préparation des ESS et des GEVA-Sco — 4 personnes sur 13">
+      <span class="nom">La préparation des ESS et des GEVA-Sco</span>
+      <span class="piste"><i style="width:57%;background:#3987e5"></i></span>
+      <span class="n">4</span>
     </div>
-    <div class="barre fort">
-      <span class="lib">Le partage de pratiques entre AESH</span>
-      <span class="piste"><i style="width:57%"></i></span>
-      <span class="val">4<small>/13</small></span>
+    <div class="jauge" title="Le partage de pratiques entre AESH — 4 personnes sur 13">
+      <span class="nom">Le partage de pratiques entre AESH</span>
+      <span class="piste"><i style="width:57%;background:#3987e5"></i></span>
+      <span class="n">4</span>
     </div>
-    <div class="barre">
-      <span class="lib">La préparation des interventions dans d’autres filières</span>
-      <span class="piste"><i style="width:43%"></i></span>
-      <span class="val">3<small>/13</small></span>
-    </div>
-    <div class="barre">
-      <span class="lib">L’organisation lors des PFMP, CCF et absences</span>
-      <span class="piste"><i style="width:29%"></i></span>
-      <span class="val">2<small>/13</small></span>
-    </div>
-    <div class="barre">
-      <span class="lib">La communication entre AESH et coordonnateurs</span>
-      <span class="piste"><i style="width:29%"></i></span>
-      <span class="val">2<small>/13</small></span>
+    <div class="jauge" title="La préparation des interventions dans d’autres filières — 3 personnes sur 13">
+      <span class="nom">La préparation des interventions dans d’autres filières</span>
+      <span class="piste"><i style="width:43%;background:#5598e7"></i></span>
+      <span class="n">3</span>
     </div></div>
-  <p class="note">Trois réponses maximum. Lecture : nombre de personnes sur les 13 qui ont répondu à cette question. La proposition la moins citée n’est pas représentée.</p>
+  <p class="reste">3 autres propositions, citées par 2 personnes au plus.</p>
+  <p class="lecture">Le travail avec les enseignants passe devant tout le reste.</p>
+  <details class="table"><summary>Les chiffres</summary><table>
+    <tr><th>Réponse</th><th>Personnes</th><th>Sur</th></tr>
+    <tr><td>La collaboration avec les enseignants</td><td>7</td><td>13</td></tr><tr><td>L’accompagnement vers l’autonomie</td><td>6</td><td>13</td></tr><tr><td>L’observation et la transmission des progrès</td><td>4</td><td>13</td></tr><tr><td>La préparation des ESS et des GEVA-Sco</td><td>4</td><td>13</td></tr><tr><td>Le partage de pratiques entre AESH</td><td>4</td><td>13</td></tr><tr><td>La préparation des interventions dans d’autres filières</td><td>3</td><td>13</td></tr><tr><td>L’organisation lors des PFMP, CCF et absences</td><td>2</td><td>13</td></tr><tr><td>La communication entre AESH et coordonnateurs</td><td>2</td><td>13</td></tr><tr><td>La connaissance des PPS et des modalités d’accompagnement</td><td>2</td><td>13</td></tr>
+  </table><p>Question posée : « Quelles améliorations souhaiteriez-vous voir traiter en priorité lors de nos prochaines réunions ? »</p></details>
 </section>
 
 <h2>Trois décisions possibles</h2>
+<div class="decisions">
 <article class="decision">
-  <div>
-    <h3>Une fiche courte par élève accompagné</h3>
-    <p>Ses besoins, les aides prévues, ce que l'enseignant attend de l'AESH. Une page, consultable avant d'entrer en classe.</p>
-    <p class="dl"><b>Ce que cela suppose :</b> Le contenu existe déjà dans les PPS et les notifications : il s'agit de le mettre en une page lisible.</p>
-    <p class="dl"><b>Qui :</b> Rédaction par les coordonnateurs de pôle · validation de la direction</p>
-  </div>
-  <div class="demande"><b>9 sur 13</b><span>le demandent</span></div>
+  <h3>Une fiche courte par élève accompagné</h3>
+  <p>Besoins, aides prévues, attentes de l'enseignant. Une page, lue avant d'entrer en classe.</p>
+  <div class="barre-d"><span class="meter" title="9 personnes sur 13"><i style="width:69%"></i></span><b>9 sur 13 le demandent</b></div>
+  <p class="dl"><b>Ce que cela suppose :</b> Le contenu existe déjà dans les PPS : il s'agit de le mettre en une page.</p>
+  <p class="dl"><b>Qui :</b> Coordonnateurs de pôle</p>
 </article>
 <article class="decision">
-  <div>
-    <h3>Un temps d'échange AESH–enseignant inscrit à l'emploi du temps</h3>
-    <p>Un créneau court et régulier, avant le cours, pour savoir auprès de qui intervenir et sur quoi.</p>
-    <p class="dl"><b>Ce que cela suppose :</b> Un créneau à trouver dans l'emploi du temps : c'est la seule des trois décisions qui coûte du temps de service.</p>
-    <p class="dl"><b>Qui :</b> Direction</p>
-  </div>
-  <div class="demande"><b>8 sur 13</b><span>le demandent</span></div>
+  <h3>Un temps d'échange AESH–enseignant</h3>
+  <p>Un créneau court et régulier, avant le cours.</p>
+  <div class="barre-d"><span class="meter" title="8 personnes sur 13"><i style="width:62%"></i></span><b>8 sur 13 le demandent</b></div>
+  <p class="dl"><b>Ce que cela suppose :</b> La seule des trois qui coûte du temps de service.</p>
+  <p class="dl"><b>Qui :</b> Direction</p>
 </article>
 <article class="decision">
-  <div>
-    <h3>Voir en temps réel les classes qui ont besoin d'accompagnement</h3>
-    <p>Quand l'élève accompagné est absent, savoir immédiatement où aller plutôt que faire le tour des salles.</p>
-    <p class="dl"><b>Ce que cela suppose :</b> L'outil est en cours de construction et ne demande aucun moyen supplémentaire.</p>
-    <p class="dl"><b>Qui :</b> Coordonnateurs de pôle · information à la direction</p>
-  </div>
-  <div class="demande"><b>7 sur 13</b><span>le demandent</span></div>
+  <h3>Voir les classes en tension</h3>
+  <p>Quand l'élève accompagné est absent, savoir où aller sans faire le tour des salles.</p>
+  <div class="barre-d"><span class="meter" title="7 personnes sur 13"><i style="width:54%"></i></span><b>7 sur 13 le demandent</b></div>
+  <p class="dl"><b>Ce que cela suppose :</b> Outil en construction, aucun moyen supplémentaire.</p>
+  <p class="dl"><b>Qui :</b> Coordonnateurs de pôle</p>
 </article>
+</div>
 
 <h2>Dans leurs mots</h2>
 <div class="mots">
 <div class="mot">
-  <span class="th">Savoir où aller</span>
-  <p>Un moyen rapide de voir quelle classe aurait besoin de moi quand les élèves dont je m'occupe sont absents.</p>
-</div>
+  <span class="th">Savoir où aller</span><p>Voir rapidement quelle classe aurait besoin de moi quand mes élèves sont absents.</p></div>
 <div class="mot">
-  <span class="th">Savoir qui appeler</span>
-  <p>Clarifier nos interlocuteurs : qui contacter selon les cas de figure.</p>
-</div>
+  <span class="th">Une proposition</span><p>Un classeur de remplacement en salle des maîtres : emploi du temps à jour, élèves à accompagner en priorité par matière.</p></div>
 <div class="mot">
-  <span class="th">Un outil partagé</span>
-  <p>Avoir un outil de suivi commun avec les enseignants, pour lister les étayages par matière et par élève.</p>
-</div>
+  <span class="th">Des temps qui ne se rattrapent pas</span><p>Une réunion de préparation de conseil de classe s'est tenue à la même heure que la nôtre, sans que l'information nous parvienne à temps.</p></div>
 <div class="mot">
-  <span class="th">Un classeur de remplacement</span>
-  <p>Un classeur disponible en salle des maîtres : emploi du temps de la classe à jour avec la salle et l'enseignant, élèves dont l'accompagnement est à prioriser par matière, modalités d'accompagnement, nom du professeur principal.</p>
-</div>
-<div class="mot">
-  <span class="th">Se préparer en amont</span>
-  <p>Se positionner à l'avance sur un ou deux niveaux dont on connaît déjà certains élèves, plutôt que d'improviser le jour même.</p>
-</div>
-<div class="mot">
-  <span class="th">Des temps qui ne se rattrapent pas</span>
-  <p>Il nous manque des temps de concertation utiles, où nous pourrions agir sur des difficultés déjà identifiées. Une réunion de préparation de conseil de classe s'est tenue à la même heure que notre réunion, sans que l'information nous parvienne à temps.</p>
-</div>
-<div class="mot">
-  <span class="th">Analyse de pratiques</span>
-  <p>Le partage de pratiques professionnelles devrait être presque obligatoire. L'échange avec les enseignants devrait prendre une forme concrète et quotidienne — une fiche de suivi, pas seulement des réunions. Et un temps entre AESH seules est nécessaire pour s'organiser et s'entraider.</p>
-</div>
-<div class="mot">
-  <span class="th">Formation</span>
-  <p>Une formation solide et complète, avec des professionnels de la psychologie et d'autres spécialités, pour un accompagnement de qualité des élèves en situation de handicap.</p>
-</div>
-<div class="mot">
-  <span class="th">Les évaluations</span>
-  <p>Les évaluations sont des temps de tension pour les élèves : il faudrait pouvoir en parler pour mieux les accompagner.</p>
-</div>
-<div class="mot">
-  <span class="th">Les stages</span>
-  <p>Anticiper l'organisation de l'accompagnement pendant les périodes en entreprise, pour connaître son emploi du temps à l'avance.</p>
-</div>
-<div class="mot">
-  <span class="th">Ce qui marche</span>
-  <p>Le lien avec le service de soutien est une vraie ressource pour l'autonomie des élèves. Le travail entre AESH et éducateurs permet d'être au plus près des besoins. Il reste à installer des temps de concertation avant les réunions de projet.</p>
-</div>
-<div class="mot">
-  <span class="th">Ce qui marche</span>
-  <p>Dans mon pôle, on arrive à bien communiquer. Nous sommes chanceux.</p>
-</div>
-<div class="mot">
-  <span class="th">Les interclasses</span>
-  <p>J'ai souvent aidé des élèves en discutant avec eux pendant les interclasses : ils se livrent plus facilement sur leurs difficultés personnelles qu'en classe.</p>
-</div>
+  <span class="th">Ce qui marche</span><p>Dans mon pôle, on arrive à bien communiquer. Nous sommes chanceux.</p></div>
 <div class="mot alerte">
-  <span class="th">Une alerte</span>
-  <p>Subir le bruit et l'agitation de la classe. Je me sens à bout.</p>
-</div>
-<div class="mot">
-  <span class="th">Le cadre de la classe</span>
-  <p>Il est difficile d'accompagner quand le cadre de la classe n'est pas tenu : on ne peut pas travailler dans des conditions sereines.</p>
-</div>
+  <span class="th">Une alerte</span><p>Subir le bruit et l'agitation de la classe. Je me sens à bout.</p></div>
 </div>
 
-<footer>Questionnaire anonyme proposé à l'équipe AESH lors de la réunion du 23 novembre 2026, puis par lien personnel aux personnes absentes. Aucun nom, aucun pôle, aucune classe n'est demandé. Les réponses écrites reproduites ici ont été dépouillées de ce qui pouvait désigner une personne, une classe ou une date ; leur contenu n'a pas été modifié. Les réponses « non » et les remarques portant sur le questionnaire lui-même ne sont pas reprises.</footer>
+<footer>Questionnaire anonyme proposé à l'équipe AESH le 23 novembre 2026, puis par lien personnel aux personnes absentes. Ni nom, ni pôle, ni classe demandés. Plusieurs réponses étant possibles à chaque question, les parts ne s'additionnent pas. Les phrases citées ont été dépouillées de ce qui pouvait désigner une personne, une classe ou une date ; leur contenu n'a pas été modifié.</footer>
 </div>
 </body>
 </html>
