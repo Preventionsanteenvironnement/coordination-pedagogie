@@ -32,6 +32,10 @@
   return out.sort((a,b)=>a.date.localeCompare(b.date)||a.debut.localeCompare(b.debut)||a.classes.join().localeCompare(b.classes.join()));}
  /* 29/11/2026 (Brahim : « c'est l'élève qui est au centre ») : vocabulaire des textes officiels,
     circulaire n° 2017-084 — on accompagne des élèves ; « il manque 2 AESH » n'est plus employé. */
+ /* 29/11/2026 (règle de Brahim) : une demande urgente accepte toujours un remplacement ; ailleurs,
+    « AESH ponctuelle bienvenue » quand l'enseignant l'a cochée. Masquer les cours « toujours la même AESH »
+    attend qu'UBEO envoie cette préférence : aujourd'hui, « ponctuel: false » ne distingue pas un refus
+    d'une absence de réponse. */
  function texteBesoin(c,g){
   if(g==='souhait')return c.souhaitees?'Accompagnement souhaité : '+c.souhaitees+' AESH':'Accompagnement à préciser';
   if(c.categorie==='sortie'&&c.souhaitees===0)return 'Accompagnement à préciser';
@@ -54,7 +58,7 @@
   const cartes=reunir(garde);let html='';
   for(const [g,titre] of GROUPES){const l=cartes.filter(c=>groupe(c)===g);if(!l.length)continue;const plie=g==='souhait'&&!souhaitsOuverts&&l.length>SOUHAITS_VISIBLES;
    html+=`<div class="groupe c-${g}"><h2><span>${titre}</span><span>${l.length}</span></h2>`+(plie?l.slice(0,SOUHAITS_VISIBLES):l).map(c=>{const j=(new Date(c.date+'T12:00:00Z').getUTCDay()+6)%7;
-    return `<article class="need"><div class="quand">${JOURS[j]} ${Number(c.date.slice(8))} · ${h(c.debut)} – ${h(c.fin)}</div><div class="classe">${esc(c.classes.join(' + '))}</div><div class="matiere">${esc(c.matiere)}</div><div class="besoin">${texteBesoin(c,g)}</div>${c.categorie==='pfmp'?'<div class="note">Seulement ces horaires, pas toute la période de stage.</div>':g==='urgence'?'<div class="note">Signalé par l’enseignant pour ce cours.</div>':''}</article>`;}).join('')
+    return `<article class="need"><div class="quand">${JOURS[j]} ${Number(c.date.slice(8))} · ${h(c.debut)} – ${h(c.fin)}</div><div class="classe">${esc(c.classes.join(' + '))}</div><div class="matiere">${esc(c.matiere)}</div><div class="besoin">${texteBesoin(c,g)}</div>${c.categorie==='pfmp'?'<div class="note">Seulement ces horaires, pas toute la période de stage.</div>':g==='urgence'?'<div class="note">Demande de l’enseignant pour ce cours : remplacement accepté.</div>':(g==='souhait'||g==='remplacement')&&c.ponctuel?'<div class="ok">AESH ponctuelle bienvenue</div>':''}</article>`;}).join('')
     +(plie?`<button type="button" class="voir" id="voirSouhaits">Voir les ${l.length-SOUHAITS_VISIBLES} autres souhaits</button>`:'')+'</div>';}
   $('resultats').innerHTML=html||`<div class="empty"><strong>${week?'Aucun besoin pour ce choix':'Aucune semaine publiée reçue'}</strong>${week?'Essayez d’autres jours ou un autre moment.':'Cela ne veut pas dire qu’il n’y a aucun besoin : vérifiez sur le tableau.'}</div>`;
   const v=$('voirSouhaits');if(v)v.onclick=()=>{souhaitsOuverts=true;rendre();};
