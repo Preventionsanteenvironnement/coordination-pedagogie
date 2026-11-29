@@ -273,10 +273,13 @@ function barres(q,s){
 function question(q){
   const s=stats(q);const large=q.mode==='text'||q.opts.length>=9;
   let h=`<article class="question reveal ${large?'large':''}"><div class="q-haut"><span class="num">${q.id}</span><span class="chip">${CONSIGNE[q.mode]}</span><span class="base">${s.base} réponse${s.base>1?'s':''}</span></div><h4>${esc(q.q)}</h4>`;
-  if(q.mode==='text')h+=s.textes.length?`<div class="libres">${s.textes.map(t=>`<div class="citation">${esc(t)}</div>`).join('')}</div>`:'<p class="vide">Aucune réponse écrite pour le moment.</p>';
+  /* 29/11/2026 (demande de Brahim) : les textes écrits par les AESH ne s'affichent plus sur cette page, en accès libre.
+     Sur une équipe de cette taille, un témoignage qui cite un pôle, une classe ou une date désigne presque une personne.
+     Seul leur nombre est montré ; ils se lisent dans la synthèse réservée. */
+  if(q.mode==='text')h+=s.textes.length?`<p class="vide">${s.textes.length} réponse${s.textes.length>1?'s':''} écrite${s.textes.length>1?'s':''} · non affichée${s.textes.length>1?'s':''} ici pour préserver l’anonymat</p>`:'<p class="vide">Aucune réponse écrite pour le moment.</p>';
   else if(!s.base)h+='<p class="vide">Aucune réponse pour le moment.</p>';
   else{h+=q.mode==='single'?donut(q,s):barres(q,s);
-    if(s.autres.length)h+=`<div class="autres"><p>Précisions « Autre » (${s.autres.length})</p>${s.autres.map(t=>`<div class="citation">${esc(t)}</div>`).join('')}</div>`;}
+    if(s.autres.length)h+=`<div class="autres"><p>Précisions « Autre » : ${s.autres.length} · non affichées ici pour préserver l’anonymat</p></div>`;}
   return h+'</article>';
 }
 
