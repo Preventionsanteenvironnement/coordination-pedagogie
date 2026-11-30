@@ -188,9 +188,9 @@ const params=new URLSearchParams(location.search);
 const SONDAGE=(params.get('s')||'aesh-2026-11-23').replace(/[^a-z0-9-]/gi,'').slice(0,40)||'aesh-2026-11-23';
 const URL_Q=new URL('../',location.href).href+(SONDAGE==='aesh-2026-11-23'?'':'?s='+SONDAGE);
 const $=id=>document.getElementById(id);
-/* Clôture automatique (23/11/2026, demande de Brahim) : le questionnaire se ferme seul le lundi 30 novembre 2026 à 9 h 30 (heure de Paris).
+/* Clôture automatique (23/11/2026, demande de Brahim) : le questionnaire se ferme seul le lundi 30 novembre 2026 à 14 h (heure de Paris).
    Pour un essai sur un autre sondage (?s=essai-aesh), ?fin=AAAA-MM-JJTHH:MM permet de simuler une autre date. */
-const FIN=(()=>{const f=SONDAGE!=='aesh-2026-11-23'&&new URLSearchParams(location.search).get('fin');const d=f?new Date(f):null;return d&&!isNaN(d)?d:new Date('2026-11-30T09:30:00+01:00');})();
+const FIN=(()=>{const f=SONDAGE!=='aesh-2026-11-23'&&new URLSearchParams(location.search).get('fin');const d=f?new Date(f):null;return d&&!isNaN(d)?d:new Date('2026-11-30T14:00:00+01:00');})();
 const clos=()=>Date.now()>=FIN.getTime();
 function resteTxt(){const ms=FIN.getTime()-Date.now();if(ms<=0)return '';const j=Math.floor(ms/864e5),h=Math.floor(ms%864e5/36e5),m=Math.floor(ms%36e5/6e4);return j?`${j} j ${h} h`:h?`${h} h ${String(m).padStart(2,'0')} min`:`${Math.max(1,m)} min`;}
 const finTxt=FIN.toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',timeZone:'Europe/Paris'})+' à '+FIN.toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'}).replace(':',' h ');
