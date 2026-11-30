@@ -15,6 +15,17 @@
  let monday=C.date(params.get('semaine'))?C.lundi(params.get('semaine')):params.get('demo')==='1'?'2026-11-30':lundiCourant;
  let week=null,jours=[],moment='',souhaitsOuverts=false,unsubscribe=null,generation=0,mode='serveur',db=null,FS=null,depuisCache=true,echec=false;
 
+ /* 30/11/2026 (Brahim : « un truc instantané ») — les CCF saisis par les enseignants (mes-ccf) arrivent ici en direct, sans passer par UBEO.
+    Copie sans nom ni texte libre. Tout est relu avec des listes fermées ; ce qu'UBEO publie déjà (même jour, même heure, même classe) n'est pas répété. */
+ const VITRINE=params.get('essai')==='ccf'?'8dbbd659f2186fb673afb009d36c0892382d7bc32cb64dc9072ce609ce447312':'16da8f7314305c925f526b30cbc7e43ba73e2e6adfd6f505509b268b06ab7a34',V_CLASSES=["C1PSR", "C2PSR", "C1CAN", "C2CAN", "C1VAN", "C2VAN", "C1HORT", "C2HORT", "C1JP", "C2JP", "B2MELEC", "B1MELEC", "BTMELEC", "B2GATL1", "B2GATL2", "B1AGO1", "B1AGO2", "BTAGO1", "BTAGO2", "BTS1 SAM", "BTS2 SAM"],V_MAT=["Anglais", "Anglais-dnl", "AP", "AP français", "AP maths", "Arts appliqués", "Atelier artistique", "Cannage-paillage", "CEJM", "Chef-d’œuvre", "Chorale", "Co-ens. français", "Co-ens. maths", "Com. technique", "Culture générale", "Eco-gestion", "Economie-droit", "Ens. pro AGORA", "EPS", "Espagnol", "Fle", "Francais", "Français · hist-géo", "Gestion de projet", "Gestion rh - bts", "Hist-géo EMC", "Langues a-b bts", "Maths", "Maths-sciences", "MP1 · Éco. entreprise", "MP2 · Maintenance", "MP3 · Tech. pro", "MP3/4 · Tech. pro", "MP3/4 · TP", "Physique-chimie", "Processus admin.", "Projet bcp", "PSE", "Reception", "Réalisation MELEC", "Sc. appliquées", "Soutien au parcours", "Tp production", "Tp service", "Vannerie"],V_TYPES=['CCF','CCF blanc','Épreuve','Devoir','Bac blanc','Sortie','Autre'];
+ const V_LIB={'Francais':'Français','Maths':'Mathématiques','Ens. pro AGORA':'Enseignement professionnel','Economie-droit':'Économie-droit','Hist-géo EMC':'Histoire-géographie','Fle':'FLE'};
+ const heureV=s=>typeof s==='string'&&/^([01]\d|2[0-3]):[0-5]\d$/.test(s),poleV=c=>/^(B1AGO|BTAGO|B2GATL)/.test(c)?'AGORA':/MELEC|PSR/.test(c)?'PSR_MELEC':/HORT|JP/.test(c)?'CAPA':/CAN|VAN/.test(c)?'MDA':'BTS';
+ let ccfs=[],ccfDirect=false;
+ function lireVitrine(m){const l=[];Object.keys(m&&typeof m==='object'?m:{}).slice(0,600).forEach(k=>{const x=m[k];if(!x||typeof x!=='object'||x.id!==k||x.supprime===true||!C.date(x.date)||!heureV(x.d)||!heureV(x.f)||x.f<=x.d||!Array.isArray(x.cl))return;
+  const classes=[...new Set(x.cl)].filter(c=>V_CLASSES.includes(c)),type=V_TYPES.includes(x.type)?x.type:'CCF';if(!classes.length)return;const n=/^[0-6]$/.test(x.n||'')?+x.n:2*classes.length,mat=V_MAT.includes(x.m)?V_LIB[x.m]||x.m:'';
+  l.push({id:k,date:x.date,debut:x.d,fin:x.f,classes,pole:poleV(classes[0]),categorie:type==='Sortie'?'sortie':'exam',matiere:[type,mat].filter(Boolean).join(' · '),nature:'evenement',souhaitees:n,prevues:0,restantes:n,ponctuel:true,salle:C.salle(x.salle)});});return l;}
+ const enPlus=()=>mode==='demo'?[]:ccfs.filter(c=>c.date>=monday&&c.date<=C.plus(monday,6)&&!(week?.creneaux||[]).some(u=>u.categorie===c.categorie&&u.date===c.date&&u.debut===c.debut&&u.classes.some(k=>c.classes.includes(k))));
+ function ecouterCcf(){FS.onSnapshot(FS.doc(db,'coordination_ccf',VITRINE),{includeMetadataChanges:true},s=>{ccfs=lireVitrine(s.exists()?(s.data()||{}).ccf:null);ccfDirect=!s.metadata.fromCache;rendre();if(!echec)etatSync(depuisCache);},()=>{ccfDirect=false;});}
  const fmt=d=>new Intl.DateTimeFormat('fr-FR',{day:'numeric',month:'short',timeZone:'Europe/Paris'}).format(new Date(d+'T12:00:00Z'));
  const h=t=>t.replace(':',' h ');
  const stamp=s=>new Intl.DateTimeFormat('fr-FR',{day:'2-digit',month:'2-digit',hour:'2-digit',minute:'2-digit',timeZone:'Europe/Paris'}).format(new Date(s));
@@ -23,7 +34,7 @@
  function garderCache(d){try{localStorage.setItem(cle(),JSON.stringify(d));}catch(_){}}
  function etat(message,alerte){$('connexion').textContent=message;$('connexion').className='connection'+(alerte?' warning':'');}
  function etatSync(cache){const vieux=week&&Date.now()-Date.parse(week.sourceMaj)>120000;
-  etat((mode==='demo'?'Démonstration fictive · ':!navigator.onLine?'Téléphone hors connexion · ':cache?'Copie gardée sur ce téléphone · ':'')+(week?'Données UBEO du '+stamp(week.sourceMaj)+(vieux?' (pas d’envoi récent : le poste du lycée est peut-être éteint).':'.'):'Aucune semaine publiée reçue.'),!!(cache||vieux||!navigator.onLine));}
+  etat((mode==='demo'?'Démonstration fictive · ':!navigator.onLine?'Téléphone hors connexion · ':cache?'Copie gardée sur ce téléphone · ':'')+(week?'Données UBEO du '+stamp(week.sourceMaj)+(vieux?' (pas d’envoi récent : le poste du lycée est peut-être éteint).':'.'):'Aucune semaine publiée reçue.')+(ccfDirect?' CCF saisis en ligne : en direct.':''),!!(cache||vieux||!navigator.onLine));}
 
  /* Groupe de priorité d'un créneau : l'ordre de « Besoins en AESH » dans UBEO. */
  function groupe(c){if(c.categorie!=='cours')return c.categorie;if(c.nature==='ponctuel')return 'urgence';if(c.nature==='remplacement')return 'remplacement';return 'souhait';}
@@ -44,7 +55,8 @@
   return c.restantes?'Accompagnement à assurer : '+c.restantes+' AESH':'Accompagnement assuré';}
  function boutons(id,liste,actif,clic){$(id).innerHTML=liste.map(([k,t])=>`<button type="button" data-k="${esc(k)}" aria-pressed="${actif(k)}">${esc(t)}</button>`).join('');$(id).onclick=e=>{const b=e.target.closest('[data-k]');if(b){clic(b.dataset.k);rendre();}};}
 
- function rendre(){
+ function rendre(){const extra=enPlus();rendreSemaine(week?{...week,creneaux:week.creneaux.concat(extra)}:extra.length?{creneaux:extra}:null);}
+ function rendreSemaine(week){
   const ecart=Math.round((Date.parse(monday)-Date.parse(lundiCourant))/(7*864e5));
   $('titreSemaine').textContent=ecart===0?'Cette semaine':ecart===1?'Semaine prochaine':ecart===-1?'Semaine dernière':'Semaine du '+fmt(monday);
   $('periode').textContent=fmt(monday)+' – '+fmt(C.plus(monday,4));$('semaine').value=monday;
@@ -69,7 +81,7 @@
  }
 
  async function firestore(){if(FS)return;const config={apiKey:'AIzaSyBj_GXG8ln3GAxNXxiJkT2HPSWIHJpc1lA',authDomain:'coordination-pedagogie.firebaseapp.com',projectId:'coordination-pedagogie',appId:'1:526058585010:web:ba4dd6d9c8281ba5bf02ab'};
-  const api=await import('https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js');const app=(await import('https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js')).initializeApp(config,'besoins-semaine');db=api.getFirestore(app);FS=api;}
+  const api=await import('https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js');const app=(await import('https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js')).initializeApp(config,'besoins-semaine');db=api.getFirestore(app);FS=api;ecouterCcf();}
  async function charger(){const gen=++generation;if(unsubscribe){unsubscribe();unsubscribe=null;}week=null;mode='serveur';echec=false;depuisCache=true;souhaitsOuverts=false;
   if(params.get('demo')==='1'){mode='demo';$('mode').textContent='Données fictives';try{const d=C.valider(await (await fetch('demo.json',{cache:'no-store'})).json());if(gen!==generation)return;week=d.lundi===monday?d:{...d,lundi:monday,creneaux:[]};etatSync(false);}catch(_){etat('La démonstration ne se charge pas.',true);}rendre();return;}
   week=lireCache();rendre();if(week)etatSync(true);else etat('Connexion…',false);
