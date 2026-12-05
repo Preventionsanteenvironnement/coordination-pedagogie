@@ -188,6 +188,7 @@ function placer(e) {
   if (zo) { const b = e.zone.box; zo.style.left = b[0] + '%'; zo.style.width = b[2] + '%'; zo.style.top = (b[1] * k) + '%'; zo.style.height = (b[3] * k) + '%'; }
 }
 function vers(zo, zi, e) {
+  const im = zi.querySelector('img'); if (!im.complete) { im.onload = () => vers(zo, zi, e); return; }
   // amène la zone à toucher (ou la position d’origine) dans la partie visible
   const z = e.zone, s = zi.clientWidth / z.w;
   if (z.hs) {
