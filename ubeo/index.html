@@ -153,7 +153,7 @@ function accueil() {
   <h2>Le parcours</h2><p class="sous">${P.length} chapitres, ${total} écrans. Chacun se suit seul ; l’ordre proposé est celui d’une première utilisation.</p>
   <div class="grille">${P.map((c, i) => `<a class="carte" href="#${c.id}"><span class="n">${i + 1}</span><h3>${esc(c.titre)}</h3><p>${esc(c.intro)}</p><div class="nb">${c.ecrans.length} écran${c.ecrans.length > 1 ? 's' : ''}</div></a>`).join('')}
   <a class="carte" href="#suite"><span class="n">+</span><h3>Et ensuite</h3><p>Les autres outils déjà présents, et ceux qui arrivent.</p></a></div>
-  <p class="fict">Tous les noms de cette démonstration (élèves, enseignants, AESH, direction) sont fictifs. Les écrans sont ceux de la version 0.9.214 d’UBEO.</p>
+  <p class="fict">Tous les noms de cette démonstration (élèves, enseignants, AESH, direction) sont fictifs. Les écrans sont ceux de la version 0.9.215 d’UBEO.</p>
   </section>`;
 }
 
