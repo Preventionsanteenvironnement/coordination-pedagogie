@@ -1,0 +1,540 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="theme-color" content="#26365a">
+<title>Observation GEVA-Sco — grille enseignant</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{
+  --ink:#19212e;--muted:#5b6677;--faint:#8b94a3;--line:#e7ebf1;--line2:#d8deea;--bg:#f3f5f9;--surface:#fff;
+  --brand:#26365a;--accent:#2f6cd6;--accent-soft:#ecf2fc;
+  --A:#1d8a52;--A-soft:#e8f5ee;--B:#3f8ad6;--B-soft:#e9f1fb;--C:#b9710a;--C-soft:#fbf1e0;--D:#c0392b;--D-soft:#fbe9e7;--SO:#7a7f8a;--SO-soft:#eef0f3;
+  --r:16px;--r-sm:11px;--r-pill:999px;--sh:0 1px 2px rgba(20,30,50,.05),0 6px 22px rgba(20,30,50,.06);
+  --toph:calc(52px + env(safe-area-inset-top,0));
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+body{margin:0;background:var(--bg);color:var(--ink);font-family:"Inter",-apple-system,system-ui,sans-serif;font-size:16px;line-height:1.55;padding-bottom:88px;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;font-weight:600;letter-spacing:-.01em}
+button{font:inherit;cursor:pointer;color:inherit}
+.i{width:1em;height:1em;display:inline-block;vertical-align:-.13em;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;flex:none}
+/* Topbar */
+.topbar{position:sticky;top:0;z-index:30;display:flex;align-items:center;gap:10px;height:var(--toph);padding:env(safe-area-inset-top,0) 14px 0;background:var(--brand);color:#fff}
+.topbar .tt{flex:1}
+.topbar h1{font-size:15.5px;font-weight:600}
+.topbar p{margin:0;font-size:11px;color:#c4cde0}
+.topbar .pp-link{color:#cdd8ef;font-size:12px;font-weight:500;text-decoration:none;white-space:nowrap}
+.tb-portail{flex:none;color:#fff;font-size:12.5px;font-weight:500;text-decoration:none;white-space:nowrap;background:rgba(255,255,255,.14);padding:6px 11px;border-radius:var(--r-pill)}
+/* progress + legend */
+.bar{height:5px;background:var(--line);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);transition:width .25s}
+.legendbar{position:sticky;top:var(--toph);z-index:20;background:var(--surface);border-bottom:1px solid var(--line);padding:8px 14px;display:flex;flex-wrap:wrap;gap:5px 10px;font-size:12px;color:var(--muted)}
+.legendbar b{font-weight:700}
+.legendbar .sep{color:var(--line2)}
+.wrap{max-width:680px;margin:0 auto;padding:18px 15px}
+.card{background:var(--surface);border:1px solid var(--line);border-radius:var(--r);padding:18px;box-shadow:var(--sh);margin-bottom:14px}
+.muted{color:var(--muted);font-size:14px}
+.pill{display:inline-flex;align-items:center;gap:6px;background:var(--accent-soft);color:var(--accent);border-radius:var(--r-pill);padding:5px 13px;font-weight:600;font-size:12.5px}
+.dom-h{display:flex;align-items:center;gap:11px;margin-bottom:3px}
+.dom-h .dic{width:40px;height:40px;border-radius:11px;background:var(--accent-soft);color:var(--accent);display:inline-flex;align-items:center;justify-content:center}
+.dom-h .dic .i{font-size:21px}
+.dom-h h2{font-size:18px}
+.dom-sub{color:var(--muted);font-size:13px;margin:0 0 6px}
+label{display:block;font-weight:600;font-size:14px;margin-bottom:6px}
+input,select,textarea{width:100%;border:1.5px solid var(--line2);border-radius:var(--r-sm);padding:12px 13px;font-size:16px;background:#fbfcfe;font-family:inherit;color:var(--ink)}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent);background:#fff}
+input#code{text-transform:uppercase;font-weight:700;letter-spacing:.06em}
+textarea{min-height:64px;resize:vertical}
+/* item + cotation */
+.item{border-top:1px solid var(--line);padding:15px 0}
+.item:first-of-type{border-top:none;padding-top:6px}
+.item .q{font-weight:600;font-size:15px;margin-bottom:9px}
+.cot{display:grid;grid-template-columns:repeat(5,1fr);gap:6px}
+.cbtn{border:1.5px solid var(--line2);background:#fff;border-radius:var(--r-sm);padding:9px 3px 7px;text-align:center;transition:transform .05s}
+.cbtn:active{transform:scale(.96)}
+.cbtn .cl{display:block;font-size:16px;font-weight:700;line-height:1.1}
+.cbtn .ct{display:block;font-size:9.5px;font-weight:600;color:var(--muted);margin-top:1px}
+.cbtn.sel{color:#fff}
+.cbtn.sel .ct{color:rgba(255,255,255,.92)}
+.cbtn.sel[data-v=A]{background:var(--A);border-color:var(--A)}
+.cbtn.sel[data-v=B]{background:var(--B);border-color:var(--B)}
+.cbtn.sel[data-v=C]{background:var(--C);border-color:var(--C)}
+.cbtn.sel[data-v=D]{background:var(--D);border-color:var(--D)}
+.cbtn.sel[data-v=SO]{background:var(--SO);border-color:var(--SO)}
+.cot-exp{display:flex;align-items:center;gap:8px;margin-top:9px;border-radius:var(--r-sm);padding:9px 11px;font-size:13px;background:var(--bg);color:var(--faint)}
+.cot-exp .i{font-size:17px}
+.cot-exp b{font-weight:700}
+.cot-exp.v-A{background:var(--A-soft);color:#176b40}.cot-exp.v-B{background:var(--B-soft);color:#2a5f9c}
+.cot-exp.v-C{background:var(--C-soft);color:#8a5408}.cot-exp.v-D{background:var(--D-soft);color:#9c2c2c}.cot-exp.v-SO{background:var(--SO-soft);color:#5f636c}
+.cmt{margin-top:10px}
+.req{color:var(--D);font-size:12.5px;font-weight:600}
+/* steps how-to */
+.how{display:flex;gap:12px;align-items:flex-start;padding:11px 0}
+.how:not(:last-child){border-bottom:1px solid var(--line)}
+.how .n{width:26px;height:26px;border-radius:50%;background:var(--accent-soft);color:var(--accent);font-size:13px;font-weight:700;display:flex;align-items:center;justify-content:center;flex:none}
+.how .t{font-size:14px}.how .t b{font-weight:600}
+.rgpd{display:flex;gap:9px;font-size:12.5px;color:var(--muted);background:var(--bg);border-radius:var(--r-sm);padding:11px 12px;margin-top:12px}
+.rgpd .i{font-size:17px;color:var(--accent);flex:none}
+/* nav */
+.navbar{position:fixed;left:0;right:0;bottom:0;background:rgba(255,255,255,.97);border-top:1px solid var(--line);padding:11px 15px calc(11px + env(safe-area-inset-bottom,0));display:flex;gap:10px;z-index:25}
+.btn{flex:1;border:1.5px solid var(--line2);background:#fff;border-radius:12px;padding:13px 10px;font-weight:600;font-size:15.5px;color:var(--ink);display:inline-flex;align-items:center;justify-content:center;gap:6px}
+.btn .i{font-size:18px}
+.btn.primary{background:var(--brand);color:#fff;border-color:var(--brand);flex:1.6}
+.btn:disabled{opacity:.5}
+.toast{position:fixed;bottom:92px;left:50%;transform:translateX(-50%) translateY(20px);background:var(--ink);color:#fff;padding:11px 18px;border-radius:11px;opacity:0;pointer-events:none;transition:.25s;z-index:60;font-size:14px}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+.center{text-align:center}
+.big{width:58px;height:58px;border-radius:50%;background:var(--A-soft);color:var(--A);display:inline-flex;align-items:center;justify-content:center;margin:6px 0}
+.big .i{font-size:30px;stroke-width:2.2}
+/* résultats */
+.sum-bar{display:flex;height:12px;border-radius:6px;overflow:hidden;margin:8px 0 6px;background:var(--line)}
+.sum-bar span{display:block;height:100%}
+.chips{display:flex;flex-wrap:wrap;gap:6px}
+.ch{font-size:12px;font-weight:600;border-radius:var(--r-pill);padding:3px 10px;color:#fff}
+.ch.A{background:var(--A)}.ch.B{background:var(--B)}.ch.C{background:var(--C)}.ch.D{background:var(--D)}.ch.SO{background:var(--SO)}
+table{width:100%;border-collapse:collapse;font-size:12.5px;table-layout:fixed}
+th,td{border:1px solid var(--line);padding:6px 7px;text-align:left}
+th{background:#f6f8fc;font-size:11px;text-transform:uppercase;color:var(--muted);font-weight:600}
+td.h{text-align:center;color:#fff;font-weight:700}
+td.h[data-v=A]{background:var(--A)}td.h[data-v=B]{background:var(--B)}td.h[data-v=C]{background:var(--C)}td.h[data-v=D]{background:var(--D)}td.h[data-v=SO]{background:var(--SO)}
+td.h.empty{background:#fff;color:var(--faint);font-weight:400}
+.domrow td{background:#eef1f6;font-weight:700;color:var(--brand);font-size:12px}
+.link{color:var(--accent);font-weight:600;text-decoration:none;display:inline-flex;align-items:center;gap:5px}
+.share{display:flex;gap:8px;margin-top:8px}
+.share input{flex:1}
+.note{border-top:1px dashed var(--line);margin-top:10px;padding-top:9px;font-size:12.5px;color:var(--muted)}
+.note b{color:var(--ink)}
+@media(min-width:560px){ .cbtn .ct{font-size:10.5px} }
+/* ---- version rapide (décembre 2026) ---- */
+.eleve-tag{display:inline-flex;align-items:center;gap:7px;background:var(--accent-soft);color:var(--brand);border-radius:var(--r-pill);padding:6px 14px;font-weight:700;font-size:14px;letter-spacing:.04em}
+.mats{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+.mbtn{border:1.5px solid var(--line2);background:#fff;border-radius:12px;padding:13px 10px;font-weight:600;font-size:14.5px;text-align:center;line-height:1.25}
+.mbtn:active{transform:scale(.97)}
+.mbtn.sel{background:var(--brand);border-color:var(--brand);color:#fff}
+.choix{display:block;width:100%;text-align:left;border:1.5px solid var(--line2);background:#fff;border-radius:14px;padding:16px;margin-top:10px}
+.choix b{display:block;font-size:16.5px;margin-bottom:2px}
+.choix span{font-size:13.5px;color:var(--muted)}
+.choix.go{border-color:var(--accent);background:var(--accent-soft)}
+.choix.go b{color:var(--brand)}
+.choix.abs b{color:var(--SO)}
+.qcard{min-height:52vh}
+.qdom{font-size:12.5px;font-weight:600;color:var(--accent);text-transform:uppercase;letter-spacing:.04em}
+.qnum{float:right;font-size:12.5px;color:var(--faint);font-weight:600}
+.qtxt{font-size:21px;font-weight:600;line-height:1.3;margin:12px 0 16px}
+.cot.big5{grid-template-columns:repeat(5,1fr);gap:7px}
+.cot.big5 .cbtn{padding:14px 2px 11px}
+.cot.big5 .cbtn .cl{font-size:22px}
+.cot.big5 .cbtn .ct{font-size:10.5px}
+.addc{background:none;border:none;color:var(--accent);font-weight:600;font-size:14px;padding:12px 0 0;display:inline-flex;gap:6px;align-items:center}
+.skipdom{background:none;border:none;color:var(--muted);font-size:13px;padding:14px 0 0;text-decoration:underline;text-underline-offset:3px}
+.fld{margin-top:12px}
+.fld label{font-size:13.5px}
+.fld .opt{color:var(--faint);font-weight:500}
+.done-mini{display:flex;flex-wrap:wrap;gap:4px;margin-top:14px}
+.done-mini i{width:9px;height:9px;border-radius:3px;background:var(--line)}
+.done-mini i.A{background:var(--A)}.done-mini i.B{background:var(--B)}.done-mini i.C{background:var(--C)}.done-mini i.D{background:var(--D)}.done-mini i.SO{background:var(--SO)}
+.done-mini i.cur{outline:2px solid var(--ink);outline-offset:1px}
+.abs-list{font-size:13.5px;color:var(--muted);margin-top:6px}
+.cadre{margin-top:10px;border:1px solid var(--line);border-radius:var(--r-sm);padding:10px 12px;font-size:13px}
+.cadre h4{margin:0 0 5px;font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--brand)}
+.cadre p{margin:3px 0}
+.cadre .vide{color:var(--faint)}
+@media(min-width:560px){ .cbtn .ct{font-size:10.5px} }
+</style>
+</head>
+<body>
+<header class="topbar">
+  <a class="tb-portail" href="../" aria-label="Retour au portail" id="tbPortail">‹ Portail</a>
+  <div class="tt"><h1 id="htitle">Observation GEVA-Sco</h1><p id="hp">Grille à remplir par chaque enseignant · anonyme</p></div>
+  <a class="pp-link" id="ppLink" href="?vue=resultats" style="display:none">Résultats →</a>
+</header>
+<div class="bar" id="barWrap" style="display:none"><i id="bar" style="width:0%"></i></div>
+<div class="legendbar" id="legend" style="display:none"></div>
+<main class="wrap"><div id="view"></div></main>
+<nav class="navbar" id="nav" style="display:none"></nav>
+<div class="toast" id="toast"></div>
+
+<script type="module">
+/* Grille GEVA-Sco (réexamen) — pages 4 et 5 du formulaire, remplie par chaque enseignant.
+   Anonyme : l'élève est un CODE DE SUIVI (jamais un nom), l'enseignant n'est connu que par sa matière.
+   Lien envoyé aux collègues : .../gevasco/?eleve=CODE&classe=CLASSE  → arrive directement sur l'élève.
+   Les clés d (domaine) / i (activité) suivent l'ordre exact du PDF ; PDF_CHAMPS donne le nom du champ
+   remplissable correspondant (modèle « GEVASCO ACTUALISE 2025 2026 »). */
+const firebaseConfig = {
+  apiKey: "AIzaSyBj_GXG8ln3GAxNXxiJkT2HPSWIHJpc1lA",
+  authDomain: "coordination-pedagogie.firebaseapp.com",
+  projectId: "coordination-pedagogie",
+  storageBucket: "coordination-pedagogie.firebasestorage.app",
+  messagingSenderId: "526058585010",
+  appId: "1:526058585010:web:ba4dd6d9c8281ba5bf02ab"
+};
+const COL = "coordination_gevasco";
+let FS, db;
+async function base(){
+  if(db) return;
+  if(window.__FIRESTORE_SHIM__){ FS = window.__FIRESTORE_SHIM__; db = FS.getFirestore(); return; }
+  const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.7.1/firebase-app.js");
+  FS = await import("https://www.gstatic.com/firebasejs/10.7.1/firebase-firestore.js");
+  db = FS.getFirestore(initializeApp(firebaseConfig));
+}
+
+const $ = id => document.getElementById(id);
+const params = new URLSearchParams(location.search);
+const esc = v => String(v ?? "").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+function toast(m){const t=$("toast");t.textContent=m;t.classList.add("show");clearTimeout(toast._t);toast._t=setTimeout(()=>t.classList.remove("show"),2400);}
+
+const ICONS = {
+  users:`<circle cx="9" cy="8" r="3.2"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M16 5.2a3.2 3.2 0 0 1 0 6.1"/><path d="M16.5 14.4a5.5 5.5 0 0 1 4 4.6"/>`,
+  info:`<circle cx="12" cy="12" r="9"/><path d="M12 11v5.5"/><circle cx="12" cy="7.8" r=".8" fill="currentColor" stroke="none"/>`,
+  check:`<circle cx="12" cy="12" r="9"/><path d="m8.3 12.2 2.6 2.6 4.8-5.2"/>`,
+  checkbig:`<path d="M5 12.5 10 17.5 19.5 7"/>`,
+  alert:`<path d="M12 4 2.5 20h19z"/><path d="M12 10v4.5"/><circle cx="12" cy="17.4" r=".6" fill="currentColor" stroke="none"/>`,
+  pencil:`<path d="M4 20l1-4L16 5l3 3L8 19z"/><path d="M14 7l3 3"/>`,
+  send:`<path d="M4 12 20 4l-6 16-2.5-6.5z"/><path d="M11.5 13.5 20 4"/>`,
+  back:`<path d="m14 6-6 6 6 6"/>`,fwd:`<path d="m10 6 6 6-6 6"/>`,
+  lock:`<rect x="5" y="10.5" width="14" height="9.5" rx="2"/><path d="M8 10.5V8a4 4 0 0 1 8 0v2.5"/>`,
+  copy:`<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 0 0-2-2H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h2"/>`,
+  link:`<path d="M10 13a5 5 0 0 0 7 0l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7 0l-2 2a5 5 0 0 0 7 7l1-1"/>`,
+  download:`<path d="M12 4v11"/><path d="m7.5 11 4.5 4.5 4.5-4.5"/><path d="M5 20h14"/>`,
+  out:`<circle cx="12" cy="12" r="9"/><path d="M8 12h8"/>`,
+};
+const ic = n => ICONS[n] ? `<svg class="i" viewBox="0 0 24 24" aria-hidden="true">${ICONS[n]}</svg>` : "";
+
+const MATIERES = ["Français","Histoire-géo-EMC","Mathématiques","Sciences physiques et chimiques","Anglais","Espagnol",
+"EPS","Arts appliqués","PSE","Enseignement professionnel (éco-gestion / AGORA)","Enseignement professionnel (MELEC)",
+"Économie-droit","Co-intervention","Documentation (CDI)","Autre"];
+
+// Cotation du GEVA-Sco (légende des pages 4 et 5, mot pour mot dans « long »)
+const COT = [
+  {v:"A",court:"seul",long:"activité réalisée sans difficulté et seul.",leg:"seul"},
+  {v:"B",court:"aide ±",long:"activité réalisée avec des difficultés ponctuelles et/ou une aide ponctuelle.",leg:"aide ponctuelle"},
+  {v:"C",court:"aide ++",long:"activité réalisée avec des difficultés régulières et/ou une aide régulière.",leg:"aide régulière"},
+  {v:"D",court:"non",long:"activité non réalisée.",leg:"non réalisée"},
+  {v:"SO",court:"s.o.",long:"sans objet (pas observable dans votre cours).",leg:"sans objet"},
+];
+const COTMAP = Object.fromEntries(COT.map(c=>[c.v,c]));
+
+// Ordre et libellés du PDF (pages 4 et 5). champ = nom du champ remplissable du PDF.
+const DOMAINES = [
+  { titre:"Tâches et exigences générales, relation avec autrui", cadre:"Taches-et-exigences-generales-relation-avec-autrui", items:[
+    ["S'orienter dans le temps","Orientation-dans-le-temps"],["S'orienter dans l'espace","Orientation-dans-l-espace"],
+    ["Fixer son attention","Fixer-son-attention"],["Mémoriser","Memoriser"],["Gérer sa sécurité","Gerer-sa-securite"],
+    ["Respecter les règles de vie","Respecter-les-regles-de-vie"],
+    ["Avoir des relations avec autrui conformes aux règles sociales","Relations-avec-autrui"],
+    ["Maîtriser son comportement dans ses relations avec autrui","Maitriser-son-comportement"]]},
+  { titre:"Mobilité, manipulation", cadre:"Mobilite-manipulation", items:[
+    ["Faire ses transferts (ex. : du fauteuil roulant à la chaise dans la classe)","Faire-ses-transferts"],
+    ["Se déplacer à l'intérieur, à l'extérieur (dans le cadre des activités scolaires)","Se-deplacer"],
+    ["Utiliser les transports en commun","Utiliser-les-transports-communs"],
+    ["Avoir des activités de motricité fine","Activites-de-motricite"]]},
+  { titre:"Entretien personnel", cadre:"Entretien-personnel", items:[
+    ["Assurer l'élimination et utiliser les toilettes","Assurer-l-elimination"],["S'habiller / se déshabiller","S-habiller-se-deshabiller"],
+    ["Prendre ses repas (manger, boire)","Prendre-ses-repas"],["Prendre soin de sa santé","Prendre-soin-de-sa-sante"]]},
+  { titre:"Communication", cadre:"Communication", items:[
+    ["Parler","Parler"],["Comprendre la parole en face à face","Comprendre-la-parole"],
+    ["Comprendre une phrase simple","Comprendre-une-phrase-simple"],
+    ["Produire et recevoir des messages non verbaux","Produire-recevoir-des-messages-non-verbaux"]]},
+  { titre:"Tâches et exigences en relation avec la scolarité", cadre:"Taches-et-exigences-relation-scolarite", items:[
+    ["Lire","Lire"],["Écrire","Ecrire"],["Calculer","Calculer"],["Organiser son travail","Organiser-son-travail"],
+    ["Contrôler son travail","Controler-son-travail"],["Accepter des consignes","Accepter-des-consignes"],
+    ["Suivre des consignes","Suivre-des-consignes"],["S'installer dans la classe","S-installer-dans-la-classe"],
+    ["Utiliser des supports pédagogiques","Utiliser-des-supports-pedagogiques"],
+    ["Utiliser du matériel adapté à son handicap","Utiliser-du-materiel-adapte-a-son-handicap"],
+    ["Prendre des notes (quel que soit le support)","Prendre-des-notes"],
+    ["Participer à des sorties scolaires","Participer-a-des-sorties-scolaires"]]}
+];
+const key = (d,i)=>"d"+d+"_i"+i;
+const ITEMS = []; DOMAINES.forEach((dom,d)=>dom.items.forEach((it,i)=>ITEMS.push({d,i,k:key(d,i),txt:it[0],champ:it[1]})));
+const N = ITEMS.length; // 32
+
+const ABSENT_TXT = "Pas présent(e) dans mon cours (emploi du temps aménagé)";
+const annee = (()=>{const t=new Date(),y=t.getFullYear();return t.getMonth()>=7?`${y}-${y+1}`:`${y-1}-${y}`;})();
+const auteur = (()=>{try{let a=localStorage.getItem("gv_auteur");if(!a){a=Math.random().toString(36).slice(2,12);localStorage.setItem("gv_auteur",a);}return a;}catch(e){return Math.random().toString(36).slice(2,12);}})();
+const slug = s => String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(/[^A-Za-z0-9]+/g,"-").replace(/^-|-$/g,"").slice(0,40);
+
+const codeURL = (params.get("eleve")||"").trim().toUpperCase();
+const classeURL = (params.get("classe")||"").trim();
+function vierge(code, mat){ return { eleveCode:code||"", classe:classeURL, matiere:mat||"", reponses:{}, obstacles:{}, appuis:{}, commentaires:{}, evolutions:"" }; }
+let data = vierge(codeURL);
+let step = "matiere";   // code | matiere | choix | item | fin | merci
+let idx = 0;            // activité affichée (0 → N-1)
+let autoTimer = null;
+
+// brouillon sur l'appareil (le collègue peut fermer la page et reprendre)
+const brKey = () => `gv2_${data.eleveCode}_${slug(data.matiere)}`;
+function sauve(){ try{ if(data.eleveCode && data.matiere) localStorage.setItem(brKey(), JSON.stringify({data,idx})); }catch(e){} }
+function reprend(){ try{ const b=JSON.parse(localStorage.getItem(brKey())||"null"); if(b&&b.data){ data={...vierge(data.eleveCode,data.matiere),...b.data}; idx=Math.min(b.idx||0,N-1); return true; } }catch(e){} return false; }
+
+function setChrome({bar=false,legend=false,nav=false,pp=false}={}){
+  $("barWrap").style.display=bar?"block":"none";
+  $("legend").style.display=legend?"flex":"none";
+  $("nav").style.display=nav?"flex":"none";
+  $("ppLink").style.display=pp?"inline":"none";
+  if(legend) $("legend").innerHTML = COT.map(c=>`<span><b style="color:var(--${c.v})">${c.v}</b> ${c.leg}</span>`).join('<span class="sep">·</span>');
+}
+function navButtons(left,right,onLeft,onRight){
+  const nav=$("nav"); nav.style.display="flex";
+  nav.innerHTML=`<button class="btn" id="act1">${left}</button>${right?`<button class="btn primary" id="act2">${right}</button>`:""}`;
+  $("act1").onclick=onLeft; if(right) $("act2").onclick=onRight;
+}
+const tagEleve = () => `<span class="eleve-tag">${ic("users")} Élève ${esc(data.eleveCode)}${data.classe?` · ${esc(data.classe)}`:""}</span>`;
+
+function render(){
+  clearTimeout(autoTimer);
+  if(params.get("vue")==="resultats") return renderResultats();
+  window.scrollTo(0,0);
+  if(step==="code") return renderCode();
+  if(step==="matiere") return renderMatiere();
+  if(step==="choix") return renderChoix();
+  if(step==="item") return renderItem();
+  if(step==="fin") return renderFin();
+  return renderMerci();
+}
+
+// Sans code dans le lien : on le demande (cas rare, le lien du PP le contient toujours)
+function renderCode(){
+  setChrome({pp:true});
+  navButtons(`Continuer ${ic("fwd")}`, "", ()=>{ const c=$("code").value.trim().toUpperCase(); if(!c){toast("Indiquez le code de l'élève.");return;} data.eleveCode=c; step="matiere"; render(); });
+  $("view").innerHTML=`<div class="card">
+    <span class="pill">${ic("users")} Équipe de suivi (ESS)</span>
+    <h2 style="margin:13px 0 6px;font-size:20px">Code de l'élève</h2>
+    <p class="muted">Le professeur principal vous a transmis un lien ou un code (jamais un nom).</p>
+    <input id="code" placeholder="ex. MGVV3" autocomplete="off" style="text-transform:uppercase;font-weight:700;letter-spacing:.06em;margin-top:8px">
+    <div class="rgpd">${ic("lock")}<span><b>Anonyme :</b> ni votre nom (seulement la matière), ni le nom de l'élève (seulement son code).</span></div>
+  </div>`;
+}
+
+function renderMatiere(){
+  setChrome({});
+  $("nav").style.display="none";
+  $("view").innerHTML=`<div class="card">
+    ${tagEleve()}
+    <h2 style="margin:14px 0 4px;font-size:20px">Votre matière</h2>
+    <p class="muted">Touchez votre matière : la grille du GEVA-Sco s'ouvre.</p>
+    <div class="mats">${MATIERES.map((m,j)=>`<button class="mbtn" data-j="${j}">${esc(m)}</button>`).join("")}</div>
+    <div class="rgpd">${ic("lock")}<span><b>Anonyme :</b> ni votre nom (seulement la matière), ni le nom de l'élève (seulement son code).</span></div>
+  </div>`;
+  $("view").querySelectorAll(".mbtn").forEach(b=>b.onclick=()=>{
+    const mat=MATIERES[+b.dataset.j]; data=vierge(data.eleveCode,mat); idx=0;
+    const repris=reprend(); step="choix"; render(); if(repris) toast("Vos réponses précédentes sont reprises.");
+  });
+}
+
+function renderChoix(){
+  setChrome({});
+  navButtons(`${ic("back")} Changer de matière`, "", ()=>{ step="matiere"; render(); });
+  const deja = Object.keys(data.reponses).length;
+  $("view").innerHTML=`<div class="card">
+    ${tagEleve()}
+    <p class="muted" style="margin-top:10px">Matière : <b>${esc(data.matiere)}</b></p>
+    <button class="choix go" id="cGo"><b>${deja?`Reprendre la grille (${deja}/${N})`:"Remplir la grille"} ${ic("fwd")}</b><span>${N} activités, une par écran : un toucher et on passe à la suivante (2 à 3 minutes).</span></button>
+    <button class="choix abs" id="cAbs"><b>${ic("out")} ${ABSENT_TXT}</b><span>Un seul toucher : c'est envoyé, rien d'autre à remplir.</span></button>
+  </div>`;
+  $("cGo").onclick=()=>{ step="item"; idx=Math.min(idx, N-1); render(); };
+  $("cAbs").onclick=async()=>{ const b=$("cAbs"); b.disabled=true; b.querySelector("span").textContent="Envoi…";
+    const ok = await envoyer(false); if(ok){ step="merci"; data._absent=true; render(); } else { b.disabled=false; b.querySelector("span").textContent="Erreur d'envoi : touchez à nouveau."; } };
+}
+
+function expHTML(v){
+  if(!v) return `<span>${ic("info")}</span><span style="color:var(--faint)">Touchez une lettre : l'écran suivant arrive tout seul.</span>`;
+  const c=COTMAP[v]; const icon=(v==="A")?"check":(v==="D")?"alert":"info";
+  return `${ic(icon)}<span><b>${v} —</b> ${c.long}</span>`;
+}
+function miniBar(){ return `<div class="done-mini">${ITEMS.map((it,j)=>`<i class="${data.reponses[it.k]||""} ${j===idx?"cur":""}"></i>`).join("")}</div>`; }
+
+function renderItem(){
+  const it=ITEMS[idx], dom=DOMAINES[it.d], k=it.k, v=data.reponses[k]||"";
+  setChrome({bar:true,legend:true,nav:true});
+  $("bar").style.width=Math.round((idx/N)*100)+"%";
+  const cd = v==="C"||v==="D";
+  const ouvert = cd || !!(data.commentaires[k]||"").trim();
+  const premierDuDomaine = it.i===0 && (it.d===1 || it.d===2); // Mobilité, Entretien personnel
+  navButtons(`${ic("back")} Retour`, `${idx===N-1?"Terminer":"Suivant"} ${ic("fwd")}`,
+    ()=>{ if(idx===0){ step="choix"; } else idx--; sauve(); render(); },
+    ()=>suivant());
+  $("view").innerHTML=`<div class="card qcard">
+    <span class="qnum">${idx+1} / ${N}</span>
+    <div class="qdom">${esc(dom.titre)}</div>
+    <div class="qtxt">${esc(it.txt)}</div>
+    <div class="cot big5">${COT.map(c=>`<button class="cbtn ${v===c.v?"sel":""}" data-v="${c.v}"><span class="cl">${c.v}</span><span class="ct">${c.court}</span></button>`).join("")}</div>
+    <div class="cot-exp ${v?"v-"+v:""}" id="exp">${expHTML(v)}</div>
+    <div id="cd" style="display:${cd?"block":"none"}">
+      <div class="fld"><label class="req">${ic("pencil")} Obstacles à la réalisation de l'activité (demandé pour C et D)</label>
+        <textarea id="obs" placeholder="Ce qui fait obstacle, dans quelle situation…">${esc(data.obstacles[k]||"")}</textarea></div>
+      <div class="fld"><label>Points d'appui <span class="opt">(facultatif)</span></label>
+        <textarea id="app" placeholder="Ce qui l'aide, ce qu'il ou elle réussit…">${esc(data.appuis[k]||"")}</textarea></div>
+    </div>
+    <div id="cmw" style="display:${ouvert&&!cd?"block":"none"}">
+      <div class="fld"><label>Autre / commentaire <span class="opt">(facultatif)</span></label>
+        <textarea id="cmt" placeholder="Précision, autre situation…">${esc(data.commentaires[k]||"")}</textarea></div>
+    </div>
+    ${!ouvert?`<button class="addc" id="addc">${ic("pencil")} Autre / ajouter un commentaire</button>`:""}
+    ${premierDuDomaine && dom.items.length>1?`<div><button class="skipdom" id="skipdom">Je n'observe pas ce domaine dans mon cours → « sans objet » pour ses ${dom.items.length} activités</button></div>`:""}
+    ${miniBar()}
+  </div>`;
+  $("view").querySelectorAll(".cbtn").forEach(b=>b.onclick=()=>{
+    const nv=b.dataset.v; data.reponses[k]=nv; sauve();
+    $("view").querySelectorAll(".cbtn").forEach(x=>x.classList.toggle("sel",x.dataset.v===nv));
+    const exp=$("exp"); exp.className="cot-exp v-"+nv; exp.innerHTML=expHTML(nv);
+    if(nv==="C"||nv==="D"){ $("cd").style.display="block"; $("cmw").style.display="none"; const a=$("addc"); if(a) a.style.display="none"; setTimeout(()=>$("obs").focus(),60); return; }
+    $("cd").style.display="none";
+    if((data.commentaires[k]||"").trim() || $("cmw").style.display==="block") return; // il écrit : on attend « Suivant »
+    clearTimeout(autoTimer); autoTimer=setTimeout(()=>suivant(), 280);
+  });
+  const t=(id,obj)=>{ const el=$(id); if(el) el.oninput=()=>{ obj[k]=el.value; sauve(); }; };
+  t("obs",data.obstacles); t("app",data.appuis); t("cmt",data.commentaires);
+  const a=$("addc"); if(a) a.onclick=()=>{ clearTimeout(autoTimer); a.style.display="none"; const cdv=$("cd").style.display==="block"; if(!cdv){ $("cmw").style.display="block"; $("cmt").focus(); } };
+  const s=$("skipdom"); if(s) s.onclick=()=>{ dom.items.forEach((_,i)=>{ data.reponses[key(it.d,i)]="SO"; }); sauve();
+    const next=ITEMS.findIndex(x=>x.d===it.d+1); if(next<0){ step="fin"; } else idx=next; render(); toast(`« ${dom.titre} » : sans objet.`); };
+}
+function suivant(){
+  const it=ITEMS[idx], v=data.reponses[it.k];
+  if((v==="C"||v==="D") && !(data.obstacles[it.k]||"").trim()){ toast("Indiquez l'obstacle (demandé pour C et D)."); const o=$("obs"); if(o) o.focus(); return; }
+  if(idx<N-1){ idx++; sauve(); render(); } else { step="fin"; sauve(); render(); }
+}
+
+function renderFin(){
+  setChrome({bar:true,nav:true});
+  $("bar").style.width="100%";
+  const counts={A:0,B:0,C:0,D:0,SO:0,vide:0}; ITEMS.forEach(it=>{counts[data.reponses[it.k]||"vide"]++;});
+  navButtons(`${ic("back")} Retour`, `Envoyer ${ic("send")}`, ()=>{ step="item"; idx=N-1; render(); }, async()=>{
+    const b=$("act2"); b.disabled=true; b.textContent="Envoi…";
+    const ok=await envoyer(true); if(ok){ step="merci"; render(); } else { b.disabled=false; b.innerHTML=`Envoyer ${ic("send")}`; toast("Erreur d'envoi. Réessayez."); }
+  });
+  $("view").innerHTML=`<div class="card">
+    ${tagEleve()}
+    <h2 style="margin:14px 0 4px;font-size:19px">Évolutions observées et perspectives</h2>
+    <p class="dom-sub">Facultatif — notamment en matière de projet professionnel (bas de la page 5 du GEVA-Sco).</p>
+    <textarea id="evo" placeholder="Progrès, ce qui fonctionne, perspectives…">${esc(data.evolutions)}</textarea>
+  </div>
+  <div class="card">
+    <h3 style="font-size:16px;margin-bottom:4px">Récapitulatif</h3>
+    <p class="muted">Matière <b>${esc(data.matiere)}</b></p>
+    <div class="chips" style="margin-top:10px">
+      ${["A","B","C","D","SO"].map(v=>`<span class="ch ${v}">${v} · ${counts[v]}</span>`).join("")}
+      ${counts.vide?`<span class="ch" style="background:var(--line);color:var(--muted)">sans réponse · ${counts.vide}</span>`:""}
+    </div>
+    ${miniBar().replace(/ cur/g,"")}
+    <p class="muted" style="margin-top:10px;font-size:13px">Touchez « Retour » pour corriger une réponse.</p>
+  </div>`;
+  $("evo").oninput=e=>{ data.evolutions=e.target.value; sauve(); };
+}
+
+async function envoyer(present){
+  try{
+    await base();
+    const id=`gv_${slug(data.eleveCode)}_${slug(data.matiere)}_${auteur}`;
+    const doc = present
+      ? { reponses:data.reponses, obstacles:data.obstacles, appuis:data.appuis, commentaires:data.commentaires, evolutions:data.evolutions||"" }
+      : { reponses:{}, obstacles:{}, appuis:{}, commentaires:{}, evolutions:"" };
+    await FS.setDoc(FS.doc(db,COL,id), { id, source:"gevasco", version:2, annee, auteur,
+      eleveCode:data.eleveCode, classe:data.classe||"", matiere:data.matiere, present, ...doc,
+      createdAt:FS.serverTimestamp(), majLe:new Date().toISOString() });
+    try{ localStorage.removeItem(brKey()); }catch(e){}
+    return true;
+  }catch(e){ console.error(e); return false; }
+}
+
+function renderMerci(){
+  setChrome({});
+  $("nav").style.display="none";
+  const abs=!!data._absent;
+  $("view").innerHTML=`<div class="card center">
+    <div class="big">${ic("checkbig")}</div>
+    <h2 style="font-size:20px">Merci !</h2>
+    <p class="muted">${abs?`C'est noté : élève <b>${esc(data.eleveCode)}</b> pas présent(e) dans votre cours (${esc(data.matiere)}).`
+      :`Votre observation pour l'élève <b>${esc(data.eleveCode)}</b> (${esc(data.matiere)}) est envoyée au professeur principal.`}</p>
+    <p class="muted" style="font-size:13px">Vous pouvez fermer cette page. Pour corriger, rouvrez le même lien : votre envoi sera remplacé, pas ajouté.</p>
+  </div>`;
+}
+
+// ----- Résultats (professeur principal) : rangés comme les pages 4 et 5 du PDF -----
+async function renderResultats(){
+  setChrome({});
+  $("htitle").textContent="Vue d'ensemble GEVA-Sco";
+  $("hp").textContent="Professeur principal · réponses rangées comme le formulaire";
+  $("view").innerHTML=`<div class="card"><p class="muted">Chargement des réponses…</p></div>`;
+  let docs=[];
+  try{ await base(); const snap=await FS.getDocs(FS.collection(db,COL)); docs=snap.docs.map(d=>d.data()); }
+  catch(e){ $("view").innerHTML=`<div class="card"><p>Impossible de charger les résultats. Vérifiez la connexion.</p></div>`; console.error(e); return; }
+  const filt=codeURL, filtC=classeURL;
+  const byEleve={}; docs.forEach(r=>{ if(!r.eleveCode) return; if(filtC && r.classe && r.classe!==filtC) return; (byEleve[r.eleveCode]=byEleve[r.eleveCode]||[]).push(r); });
+  const codes=Object.keys(byEleve).sort();
+  const list = filt ? codes.filter(c=>c===filt) : codes;
+  const baseURL = location.origin + location.pathname;
+  let html=`<div class="card">
+    <h2 style="font-size:19px">Réponses des enseignants</h2>
+    <p class="muted">${docs.length} réponse(s) · ${codes.length} élève(s). Anonyme (code + matière).</p>
+    <label style="margin-top:14px">${ic("link")} Lien à transmettre aux enseignants</label>
+    <div class="share"><input id="genCode" placeholder="code élève (ex. MGVV3)" value="${esc(filt)}" style="text-transform:uppercase;font-weight:700"><input id="genClasse" placeholder="classe" value="${esc(filtC)}" style="max-width:120px"><button class="btn" id="genBtn" style="flex:none;padding:0 16px">${ic("copy")} Copier</button></div>
+    <p class="muted" id="genOut" style="margin-top:6px;word-break:break-all"></p>
+    <p style="margin-top:6px"><a class="link" id="csv" href="#">${ic("download")} Exporter en CSV</a></p>
+  </div>`;
+  if(!list.length) html+=`<div class="card"><p class="muted">Aucune réponse${filt?` pour ${esc(filt)}`:""} pour l'instant.</p></div>`;
+  list.forEach(code=>{
+    const tous=byEleve[code].sort((a,b)=>String(a.matiere).localeCompare(String(b.matiere),"fr"));
+    const reps=tous.filter(r=>r.present!==false), abs=tous.filter(r=>r.present===false);
+    html+=`<div class="card">
+      <h3 style="font-size:17px;color:var(--brand)">Élève ${esc(code)} <span class="muted" style="font-weight:400">· ${reps.length} grille(s)${abs.length?` · ${abs.length} pas présent(e)`:""}</span></h3>
+      ${abs.length?`<p class="abs-list">${ic("out")} ${ABSENT_TXT} : <b>${abs.map(r=>esc(r.matiere)).join(", ")}</b></p>`:""}`;
+    if(reps.length){
+      html+=`<div style="overflow-x:auto;margin-top:12px"><table><thead><tr><th style="width:44%">Activité</th>${reps.map(r=>`<th title="${esc(r.matiere)}">${esc((r.matiere||"?").slice(0,9))}</th>`).join("")}</tr></thead><tbody>`;
+      DOMAINES.forEach((dom,d)=>{
+        html+=`<tr class="domrow"><td colspan="${reps.length+1}">${esc(dom.titre)}</td></tr>`;
+        dom.items.forEach((it,i)=>{const k=key(d,i);
+          html+=`<tr><td>${esc(it[0])}</td>${reps.map(r=>{const v=r.reponses?.[k]||"";return v?`<td class="h" data-v="${v}">${v}</td>`:`<td class="h empty">·</td>`;}).join("")}</tr>`;});
+      });
+      html+=`</tbody></table></div>`;
+      DOMAINES.forEach((dom,d)=>{
+        const c1=[],c2=[];
+        reps.forEach(r=>dom.items.forEach((it,i)=>{const k=key(d,i);
+          const o=(r.obstacles?.[k]||"").trim(), a=(r.appuis?.[k]||"").trim(), c=(r.commentaires?.[k]||"").trim();
+          if(o) c1.push(`<b>${esc(r.matiere)}</b> · ${esc(it[0])} (${esc(r.reponses?.[k]||"")}) : ${esc(o)}`);
+          if(a) c2.push(`<b>${esc(r.matiere)}</b> · ${esc(it[0])} : ${esc(a)}`);
+          if(c) c2.push(`<b>${esc(r.matiere)}</b> · ${esc(it[0])} : ${esc(c)}`);
+        }));
+        if(c1.length||c2.length) html+=`<div class="cadre"><h4>${esc(dom.titre)}</h4>
+          <p><b>Cadre 1 — Obstacles</b></p>${c1.length?c1.map(x=>`<p>${x}</p>`).join(""):`<p class="vide">—</p>`}
+          <p style="margin-top:6px"><b>Cadre 2 — Points d'appui et commentaires</b></p>${c2.length?c2.map(x=>`<p>${x}</p>`).join(""):`<p class="vide">—</p>`}</div>`;
+      });
+      const evos=reps.filter(r=>(r.evolutions||"").trim()).map(r=>`<p><b>${esc(r.matiere)}</b> : ${esc(r.evolutions)}</p>`);
+      if(evos.length) html+=`<div class="cadre"><h4>Évolutions observées et perspectives</h4>${evos.join("")}</div>`;
+    }
+    html+=`</div>`;
+  });
+  $("view").innerHTML=html;
+  const out=$("genOut"), gc=$("genCode"), gk=$("genClasse");
+  const lien=()=>{ const c=gc.value.trim().toUpperCase(), k=gk.value.trim(); return c?`${baseURL}?eleve=${encodeURIComponent(c)}${k?`&classe=${encodeURIComponent(k)}`:""}`:""; };
+  const upd=()=>{ out.textContent = lien() || "Saisissez un code pour générer le lien."; };
+  gc.oninput=upd; gk.oninput=upd; upd();
+  $("genBtn").onclick=async()=>{ const url=lien(); if(!url){toast("Saisissez un code élève.");return;}
+    try{ await navigator.clipboard.writeText(url); toast("Lien copié ✓"); }catch(e){ out.textContent=url; toast("Copiez le lien ci-dessous."); } };
+  $("csv").onclick=e=>{ e.preventDefault(); exportCsv(list.flatMap(c=>byEleve[c])); };
+}
+function exportCsv(docs){
+  const head=["code_eleve","classe","matiere","present"]; ITEMS.forEach(it=>head.push(it.champ));
+  DOMAINES.forEach(dom=>{ head.push(dom.cadre+"_Cadre1"); head.push(dom.cadre+"_Cadre2"); });
+  head.push("evolutions");
+  const rows=[head];
+  docs.forEach(r=>{ const row=[r.eleveCode,r.classe||"",r.matiere,r.present===false?"non":"oui"];
+    ITEMS.forEach(it=>row.push(r.reponses?.[it.k]||""));
+    DOMAINES.forEach((dom,d)=>{ const c1=[],c2=[]; dom.items.forEach((it,i)=>{const k=key(d,i);
+      if((r.obstacles?.[k]||"").trim()) c1.push(`${it[0]} : ${r.obstacles[k].trim()}`);
+      [r.appuis?.[k],r.commentaires?.[k]].forEach(t=>{ if((t||"").trim()) c2.push(`${it[0]} : ${t.trim()}`); }); });
+      row.push(c1.join(" | ")); row.push(c2.join(" | ")); });
+    row.push((r.evolutions||"").replace(/\n/g," ")); rows.push(row); });
+  const csv=rows.map(r=>r.map(v=>`"${String(v).replace(/"/g,'""')}"`).join(";")).join("\n");
+  const blob=new Blob(["﻿"+csv],{type:"text/csv;charset=utf-8"});const a=document.createElement("a");
+  a.href=URL.createObjectURL(blob);a.download="gevasco_observations.csv";a.click();
+}
+
+step = codeURL ? "matiere" : "code";
+render();
+</script>
+<script type="module" src="../assets/js/pulse.js"></script>
+</body>
+</html>
