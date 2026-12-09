@@ -143,6 +143,18 @@ td.h.empty{background:#fff;color:var(--faint);font-weight:400}
 .cadre h4{margin:0 0 5px;font-size:12px;text-transform:uppercase;letter-spacing:.03em;color:var(--brand)}
 .cadre p{margin:3px 0}
 .cadre .vide{color:var(--faint)}
+.th-ban{margin-top:14px;background:var(--brand);color:#fff;border-radius:14px;padding:16px 16px 12px}
+.th-ban .th-n{font-size:12px;font-weight:600;color:#c4cde0;text-transform:uppercase;letter-spacing:.05em}
+.th-ban h2{font-size:21px;line-height:1.25;margin:4px 0 8px;color:#fff}
+.th-ban ul{margin:0;padding-left:18px;font-size:13.5px;color:#dfe6f3;line-height:1.5}
+.th-liste{display:flex;flex-direction:column;gap:3px;margin-top:14px;font-size:12.5px;color:var(--faint)}
+.th-liste .cur{color:var(--brand);font-weight:700}
+.th-etat{display:inline-block;font-size:11px;font-weight:700;border-radius:999px;padding:0 7px;margin-left:4px}
+.th-etat.ok{background:var(--A-soft);color:var(--A)}.th-etat.pass{background:var(--SO-soft);color:var(--SO)}
+.th-mini{display:flex;justify-content:space-between;gap:10px;align-items:flex-start;background:var(--brand);color:#fff;margin:-18px -18px 14px;padding:11px 18px;border-radius:var(--r) var(--r) 0 0;font-size:13.5px;font-weight:600}
+.th-mini .qn{color:#c4cde0;white-space:nowrap}
+.th-actions{display:flex;flex-direction:column;align-items:flex-start;border-top:1px solid var(--line);margin-top:16px}
+.qcard{min-height:0}
 @media(min-width:560px){ .cbtn .ct{font-size:10.5px} }
 </style>
 </head>
@@ -258,16 +270,17 @@ const slug = s => String(s||"").normalize("NFD").replace(/[̀-ͯ]/g,"").replace(
 
 const codeURL = (params.get("eleve")||"").trim().toUpperCase();
 const classeURL = (params.get("classe")||"").trim();
-function vierge(code, mat){ return { eleveCode:code||"", classe:classeURL, matiere:mat||"", reponses:{}, obstacles:{}, appuis:{}, commentaires:{}, evolutions:"" }; }
+function vierge(code, mat){ return { eleveCode:code||"", classe:classeURL, matiere:mat||"", reponses:{}, obstacles:{}, appuis:{}, commentaires:{}, evolutions:"", passes:[] }; }
 let data = vierge(codeURL);
-let step = "matiere";   // code | matiere | choix | item | fin | merci
+let step = "matiere";   // code | matiere | choix | theme | item | fin | merci
+let curDom = 0;         // thème affiché sur l'écran de thème
 let idx = 0;            // activité affichée (0 → N-1)
 let autoTimer = null;
 
 // brouillon sur l'appareil (le collègue peut fermer la page et reprendre)
 const brKey = () => `gv2_${data.eleveCode}_${slug(data.matiere)}`;
-function sauve(){ try{ if(data.eleveCode && data.matiere) localStorage.setItem(brKey(), JSON.stringify({data,idx})); }catch(e){} }
-function reprend(){ try{ const b=JSON.parse(localStorage.getItem(brKey())||"null"); if(b&&b.data){ data={...vierge(data.eleveCode,data.matiere),...b.data}; idx=Math.min(b.idx||0,N-1); return true; } }catch(e){} return false; }
+function sauve(){ try{ if(data.eleveCode && data.matiere) localStorage.setItem(brKey(), JSON.stringify({data,idx,step:(step==="theme"||step==="item")?step:"item",curDom})); }catch(e){} }
+function reprend(){ try{ const b=JSON.parse(localStorage.getItem(brKey())||"null"); if(b&&b.data){ data={...vierge(data.eleveCode,data.matiere),...b.data}; idx=Math.min(b.idx||0,N-1); curDom=b.curDom||0; data._reprise=b.step||"item"; return true; } }catch(e){} return false; }
 
 function setChrome({bar=false,legend=false,nav=false,pp=false}={}){
   $("barWrap").style.display=bar?"block":"none";
@@ -290,6 +303,7 @@ function render(){
   if(step==="code") return renderCode();
   if(step==="matiere") return renderMatiere();
   if(step==="choix") return renderChoix();
+  if(step==="theme") return renderTheme();
   if(step==="item") return renderItem();
   if(step==="fin") return renderFin();
   return renderMerci();
@@ -327,17 +341,46 @@ function renderMatiere(){
 function renderChoix(){
   setChrome({});
   navButtons(`${ic("back")} Changer de matière`, "", ()=>{ step="matiere"; render(); });
-  const deja = Object.keys(data.reponses).length;
+  const deja = Object.keys(data.reponses).length + (data.passes||[]).length;
   $("view").innerHTML=`<div class="card">
     ${tagEleve()}
     <p class="muted" style="margin-top:10px">Matière : <b>${esc(data.matiere)}</b></p>
-    <button class="choix go" id="cGo"><b>${deja?`Reprendre la grille (${deja}/${N})`:"Remplir la grille"} ${ic("fwd")}</b><span>${N} activités, une par écran : un toucher et on passe à la suivante (2 à 3 minutes).</span></button>
+    <button class="choix go" id="cGo"><b>${deja?`Reprendre la grille (${deja}/${N})`:"Remplir la grille"} ${ic("fwd")}</b><span>5 thèmes du GEVA-Sco. Pour chaque thème : vous le remplissez ou vous passez. Vous pouvez envoyer à tout moment.</span></button>
     <button class="choix abs" id="cAbs"><b>${ic("out")} ${ABSENT_TXT}</b><span>Un seul toucher : c'est envoyé, rien d'autre à remplir.</span></button>
   </div>`;
-  $("cGo").onclick=()=>{ step="item"; idx=Math.min(idx, N-1); render(); };
+  $("cGo").onclick=()=>{ if(deja){ step=data._reprise||"item"; idx=Math.min(idx,N-1); } else { step="theme"; curDom=0; idx=0; } render(); };
   $("cAbs").onclick=async()=>{ const b=$("cAbs"); b.disabled=true; b.querySelector("span").textContent="Envoi…";
     const ok = await envoyer(false); if(ok){ step="merci"; data._absent=true; render(); } else { b.disabled=false; b.querySelector("span").textContent="Erreur d'envoi : touchez à nouveau."; } };
 }
+
+
+const terminerBtn = () => `<button class="addc" id="terminer" style="padding-top:16px">${ic("send")} Terminer et envoyer maintenant</button>`;
+function brancheTerminer(){ const t=$("terminer"); if(t) t.onclick=()=>{ clearTimeout(autoTimer); step="fin"; sauve(); render(); }; }
+function etatTheme(d){
+  const dom=DOMAINES[d]; const faits=dom.items.filter((_,i)=>data.reponses[key(d,i)]).length;
+  if((data.passes||[]).includes(d)) return `<span class="th-etat pass">passé</span>`;
+  return faits?`<span class="th-etat ok">${faits}/${dom.items.length}</span>`:"";
+}
+function renderTheme(){
+  const d=curDom, dom=DOMAINES[d];
+  setChrome({bar:true,nav:true});
+  $("bar").style.width=Math.round((d/DOMAINES.length)*100)+"%";
+  navButtons(`${ic("back")} Retour`, `Envoyer ${ic("send")}`, ()=>{
+    if(d===0){ step="choix"; } else if((data.passes||[]).includes(d-1)){ curDom=d-1; step="theme"; } else { curDom=d-1; idx=ITEMS.findIndex(x=>x.d===d)-1; step="item"; }
+    sauve(); render(); }, ()=>{ step="fin"; sauve(); render(); });
+  $("view").innerHTML=`<div class="card">
+    ${tagEleve()}
+    <div class="th-ban"><span class="th-n">Thème ${d+1} / ${DOMAINES.length}</span><h2>${esc(dom.titre)}</h2>
+      <ul>${dom.items.map(it=>`<li>${esc(it[0])}</li>`).join("")}</ul></div>
+    <button class="choix go" id="tGo"><b>Remplir ce thème ${ic("fwd")}</b><span>${dom.items.length} activité(s) : touchez A, B, C, D ou SO.</span></button>
+    <button class="choix abs" id="tPass"><b>Je passe ce thème ${ic("fwd")}</b><span>Rien à dire ici dans mon cours : on va au thème suivant.</span></button>
+    <div class="th-liste">${DOMAINES.map((x,j)=>`<span class="${j===d?"cur":""}">${j+1}. ${esc(x.titre)} ${etatTheme(j)}</span>`).join("")}</div>
+  </div>`;
+  $("tGo").onclick=()=>{ data.passes=(data.passes||[]).filter(x=>x!==d); idx=ITEMS.findIndex(x=>x.d===d); step="item"; sauve(); render(); };
+  $("tPass").onclick=()=>{ if(!(data.passes||[]).includes(d)) data.passes=[...(data.passes||[]),d]; allerTheme(d+1); };
+  brancheTerminer();
+}
+function allerTheme(d){ if(d>=DOMAINES.length){ step="fin"; } else { curDom=d; step="theme"; } sauve(); render(); }
 
 function expHTML(v){
   if(!v) return `<span>${ic("info")}</span><span style="color:var(--faint)">Touchez une lettre : l'écran suivant arrive tout seul.</span>`;
@@ -352,13 +395,11 @@ function renderItem(){
   $("bar").style.width=Math.round((idx/N)*100)+"%";
   const cd = v==="C"||v==="D";
   const ouvert = cd || !!(data.commentaires[k]||"").trim();
-  const premierDuDomaine = it.i===0 && (it.d===1 || it.d===2); // Mobilité, Entretien personnel
-  navButtons(`${ic("back")} Retour`, `${idx===N-1?"Terminer":"Suivant"} ${ic("fwd")}`,
-    ()=>{ if(idx===0){ step="choix"; } else idx--; sauve(); render(); },
+  navButtons(`${ic("back")} Retour`, `<span id="nxtLbl">${v?"Suivant":"Je passe"}</span> ${ic("fwd")}`,
+    ()=>{ if(it.i===0){ curDom=it.d; step="theme"; } else idx--; sauve(); render(); },
     ()=>suivant());
   $("view").innerHTML=`<div class="card qcard">
-    <span class="qnum">${idx+1} / ${N}</span>
-    <div class="qdom">${esc(dom.titre)}</div>
+    <div class="th-mini"><span>Thème ${it.d+1}/${DOMAINES.length} · ${esc(dom.titre)}</span><span class="qn">${it.i+1}/${dom.items.length}</span></div>
     <div class="qtxt">${esc(it.txt)}</div>
     <div class="cot big5">${COT.map(c=>`<button class="cbtn ${v===c.v?"sel":""}" data-v="${c.v}"><span class="cl">${c.v}</span><span class="ct">${c.court}</span></button>`).join("")}</div>
     <div class="cot-exp ${v?"v-"+v:""}" id="exp">${expHTML(v)}</div>
@@ -373,35 +414,35 @@ function renderItem(){
         <textarea id="cmt" placeholder="Précision, autre situation…">${esc(data.commentaires[k]||"")}</textarea></div>
     </div>
     ${!ouvert?`<button class="addc" id="addc">${ic("pencil")} Autre / ajouter un commentaire</button>`:""}
-    ${premierDuDomaine && dom.items.length>1?`<div><button class="skipdom" id="skipdom">Je n'observe pas ce domaine dans mon cours → « sans objet » pour ses ${dom.items.length} activités</button></div>`:""}
-    ${miniBar()}
+    <div class="th-actions"><button class="skipdom" id="passeTheme">Je passe la suite de ce thème</button>${terminerBtn()}</div>
   </div>`;
   $("view").querySelectorAll(".cbtn").forEach(b=>b.onclick=()=>{
     const nv=b.dataset.v; data.reponses[k]=nv; sauve();
     $("view").querySelectorAll(".cbtn").forEach(x=>x.classList.toggle("sel",x.dataset.v===nv));
     const exp=$("exp"); exp.className="cot-exp v-"+nv; exp.innerHTML=expHTML(nv);
-    if(nv==="C"||nv==="D"){ $("cd").style.display="block"; $("cmw").style.display="none"; const a=$("addc"); if(a) a.style.display="none"; setTimeout(()=>$("obs").focus(),60); return; }
-    $("cd").style.display="none";
+    if(nv==="C"||nv==="D"){ $("cd").style.display="block"; $("cmw").style.display="none"; const a=$("addc"); if(a) a.style.display="none"; $("nxtLbl").textContent="Suivant"; return; }
+    $("cd").style.display="none"; $("nxtLbl").textContent="Suivant";
     if((data.commentaires[k]||"").trim() || $("cmw").style.display==="block") return; // il écrit : on attend « Suivant »
     clearTimeout(autoTimer); autoTimer=setTimeout(()=>suivant(), 280);
   });
   const t=(id,obj)=>{ const el=$(id); if(el) el.oninput=()=>{ obj[k]=el.value; sauve(); }; };
   t("obs",data.obstacles); t("app",data.appuis); t("cmt",data.commentaires);
   const a=$("addc"); if(a) a.onclick=()=>{ clearTimeout(autoTimer); a.style.display="none"; const cdv=$("cd").style.display==="block"; if(!cdv){ $("cmw").style.display="block"; $("cmt").focus(); } };
-  const s=$("skipdom"); if(s) s.onclick=()=>{ dom.items.forEach((_,i)=>{ data.reponses[key(it.d,i)]="SO"; }); sauve();
-    const next=ITEMS.findIndex(x=>x.d===it.d+1); if(next<0){ step="fin"; } else idx=next; render(); toast(`« ${dom.titre} » : sans objet.`); };
+  $("passeTheme").onclick=()=>{ clearTimeout(autoTimer); allerTheme(it.d+1); };
+  brancheTerminer();
 }
 function suivant(){
   const it=ITEMS[idx], v=data.reponses[it.k];
   if((v==="C"||v==="D") && !(data.obstacles[it.k]||"").trim()){ toast("Indiquez l'obstacle (demandé pour C et D)."); const o=$("obs"); if(o) o.focus(); return; }
-  if(idx<N-1){ idx++; sauve(); render(); } else { step="fin"; sauve(); render(); }
+  const nx=ITEMS[idx+1];
+  if(nx && nx.d===it.d){ idx++; sauve(); render(); } else { allerTheme(it.d+1); }
 }
 
 function renderFin(){
   setChrome({bar:true,nav:true});
   $("bar").style.width="100%";
   const counts={A:0,B:0,C:0,D:0,SO:0,vide:0}; ITEMS.forEach(it=>{counts[data.reponses[it.k]||"vide"]++;});
-  navButtons(`${ic("back")} Retour`, `Envoyer ${ic("send")}`, ()=>{ step="item"; idx=N-1; render(); }, async()=>{
+  navButtons(`${ic("back")} Retour`, `Envoyer ${ic("send")}`, ()=>{ curDom=DOMAINES.length-1; step="theme"; render(); }, async()=>{
     const b=$("act2"); b.disabled=true; b.textContent="Envoi…";
     const ok=await envoyer(true); if(ok){ step="merci"; render(); } else { b.disabled=false; b.innerHTML=`Envoyer ${ic("send")}`; toast("Erreur d'envoi. Réessayez."); }
   });
@@ -429,8 +470,8 @@ async function envoyer(present){
     await base();
     const id=`gv_${slug(data.eleveCode)}_${slug(data.matiere)}_${auteur}`;
     const doc = present
-      ? { reponses:data.reponses, obstacles:data.obstacles, appuis:data.appuis, commentaires:data.commentaires, evolutions:data.evolutions||"" }
-      : { reponses:{}, obstacles:{}, appuis:{}, commentaires:{}, evolutions:"" };
+      ? { reponses:data.reponses, obstacles:data.obstacles, appuis:data.appuis, commentaires:data.commentaires, evolutions:data.evolutions||"", passes:data.passes||[] }
+      : { reponses:{}, obstacles:{}, appuis:{}, commentaires:{}, evolutions:"", passes:[] };
     await FS.setDoc(FS.doc(db,COL,id), { id, source:"gevasco", version:2, annee, auteur,
       eleveCode:data.eleveCode, classe:data.classe||"", matiere:data.matiere, present, ...doc,
       createdAt:FS.serverTimestamp(), majLe:new Date().toISOString() });
@@ -480,7 +521,8 @@ async function renderResultats(){
     const reps=tous.filter(r=>r.present!==false), abs=tous.filter(r=>r.present===false);
     html+=`<div class="card">
       <h3 style="font-size:17px;color:var(--brand)">Élève ${esc(code)} <span class="muted" style="font-weight:400">· ${reps.length} grille(s)${abs.length?` · ${abs.length} pas présent(e)`:""}</span></h3>
-      ${abs.length?`<p class="abs-list">${ic("out")} ${ABSENT_TXT} : <b>${abs.map(r=>esc(r.matiere)).join(", ")}</b></p>`:""}`;
+      ${abs.length?`<p class="abs-list">${ic("out")} ${ABSENT_TXT} : <b>${abs.map(r=>esc(r.matiere)).join(", ")}</b></p>`:""}
+      ${reps.filter(r=>(r.passes||[]).length).map(r=>`<p class="abs-list">Thèmes passés en <b>${esc(r.matiere)}</b> : ${(r.passes||[]).map(d=>esc(DOMAINES[d]?.titre||"")).join(" · ")}</p>`).join("")}`;
     if(reps.length){
       html+=`<div style="overflow-x:auto;margin-top:12px"><table><thead><tr><th style="width:44%">Activité</th>${reps.map(r=>`<th title="${esc(r.matiere)}">${esc((r.matiere||"?").slice(0,9))}</th>`).join("")}</tr></thead><tbody>`;
       DOMAINES.forEach((dom,d)=>{
