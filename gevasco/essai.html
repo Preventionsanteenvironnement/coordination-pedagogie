@@ -404,14 +404,14 @@ function renderItem(){
     <div class="cot big5">${COT.map(c=>`<button class="cbtn ${v===c.v?"sel":""}" data-v="${c.v}"><span class="cl">${c.v}</span><span class="ct">${c.court}</span></button>`).join("")}</div>
     <div class="cot-exp ${v?"v-"+v:""}" id="exp">${expHTML(v)}</div>
     <div id="cd" style="display:${cd?"block":"none"}">
-      <div class="fld"><label class="req">${ic("pencil")} Obstacles à la réalisation de l'activité (demandé pour C et D)</label>
-        <textarea id="obs" placeholder="Ce qui fait obstacle, dans quelle situation…">${esc(data.obstacles[k]||"")}</textarea></div>
+      <div class="fld"><label>${ic("pencil")} Obstacles <span class="opt">(facultatif)</span></label>
+        <textarea id="obs" autocomplete="off" autocorrect="on" name="gv-obs" placeholder="Ce qui fait obstacle, dans quelle situation…">${esc(data.obstacles[k]||"")}</textarea></div>
       <div class="fld"><label>Points d'appui <span class="opt">(facultatif)</span></label>
-        <textarea id="app" placeholder="Ce qui l'aide, ce qu'il ou elle réussit…">${esc(data.appuis[k]||"")}</textarea></div>
+        <textarea id="app" autocomplete="off" name="gv-app" placeholder="Ce qui l'aide, ce qu'il ou elle réussit…">${esc(data.appuis[k]||"")}</textarea></div>
     </div>
     <div id="cmw" style="display:${ouvert&&!cd?"block":"none"}">
       <div class="fld"><label>Autre / commentaire <span class="opt">(facultatif)</span></label>
-        <textarea id="cmt" placeholder="Précision, autre situation…">${esc(data.commentaires[k]||"")}</textarea></div>
+        <textarea id="cmt" autocomplete="off" name="gv-cmt" placeholder="Précision, autre situation…">${esc(data.commentaires[k]||"")}</textarea></div>
     </div>
     ${!ouvert?`<button class="addc" id="addc">${ic("pencil")} Autre / ajouter un commentaire</button>`:""}
     <div class="th-actions"><button class="skipdom" id="passeTheme">Je passe la suite de ce thème</button>${terminerBtn()}</div>
@@ -433,7 +433,6 @@ function renderItem(){
 }
 function suivant(){
   const it=ITEMS[idx], v=data.reponses[it.k];
-  if((v==="C"||v==="D") && !(data.obstacles[it.k]||"").trim()){ toast("Indiquez l'obstacle (demandé pour C et D)."); const o=$("obs"); if(o) o.focus(); return; }
   const nx=ITEMS[idx+1];
   if(nx && nx.d===it.d){ idx++; sauve(); render(); } else { allerTheme(it.d+1); }
 }
@@ -450,7 +449,7 @@ function renderFin(){
     ${tagEleve()}
     <h2 style="margin:14px 0 4px;font-size:19px">Évolutions observées et perspectives</h2>
     <p class="dom-sub">Facultatif — notamment en matière de projet professionnel (bas de la page 5 du GEVA-Sco).</p>
-    <textarea id="evo" placeholder="Progrès, ce qui fonctionne, perspectives…">${esc(data.evolutions)}</textarea>
+    <textarea id="evo" autocomplete="off" name="gv-evo" placeholder="Progrès, ce qui fonctionne, perspectives…">${esc(data.evolutions)}</textarea>
   </div>
   <div class="card">
     <h3 style="font-size:16px;margin-bottom:4px">Récapitulatif</h3>
