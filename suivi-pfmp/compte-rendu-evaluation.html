@@ -62,6 +62,9 @@ input:focus,textarea:focus{outline:none;border-color:var(--acc)}
 .x::before,.x::after{content:"";position:absolute;left:50%;top:50%;width:calc(11cqw/5.953);height:calc(1.2cqw/5.953);background:#000;transform:translate(-50%,-50%) rotate(45deg)}
 .x::after{transform:translate(-50%,-50%) rotate(-45deg)}
 .point{position:absolute;width:calc(6cqw/5.953);height:calc(6cqw/5.953);border-radius:50%;background:#000}
+input:disabled{background:#f3f0ea;color:var(--ink);border-color:#e9e3d8;-webkit-text-fill-color:var(--ink);opacity:1}
+.choix button:disabled{cursor:default;opacity:.55}.choix button.on:disabled{opacity:1}
+.verrou{font-size:12px;color:var(--muted);font-weight:600}
 .effacer{display:none;background:#fff;border:1px solid var(--line);border-radius:12px;padding:10px;margin-bottom:12px;font-size:14px}
 @page{size:A4 portrait;margin:0}
 @media print{
@@ -97,8 +100,28 @@ const D = {"fonds": ["data:image/jpeg;base64,/9j/4AAQSkZJRgABAQEAlgCWAAD/2wBDAAc
 const STAGE_ = (new URLSearchParams(location.search).get('s') || '').replace(/[^A-Za-z0-9_-]/g, '').slice(0, 40);
 const CLE = 'compte-rendu-pfmp-agora-v1' + (STAGE_ ? ':' + STAGE_ : '');
 const $ = id => document.getElementById(id);
+/* 15/12/2026 — Lien pré-rempli par l'enseignant : #p=<JSON en base64url>. Le « # » n'est jamais envoyé au serveur
+   (aucune trace dans les journaux du site). Verrouillés : stagiaire, période, année, dates. Le reste est pré-rempli mais modifiable. */
+const VERROUS = ['stag', 'per', 'an', 'deb', 'fin'];
+const MODIFIABLES = ['org1', 'org2', 'tut', 'fon', 'mail', 'tel', 'visite'];
+let PRE = null;
+try {
+  const h = (location.hash.match(/[#&]p=([A-Za-z0-9_-]+)/) || [])[1];
+  if (h) { const b = atob(h.replace(/-/g, '+').replace(/_/g, '/')); PRE = JSON.parse(new TextDecoder().decode(Uint8Array.from(b, c => c.charCodeAt(0)))); }
+  if (!PRE || typeof PRE !== 'object') PRE = null;
+} catch (e) { PRE = null; }
+const ok = (k, v) => ['per', 'an'].includes(k) ? Number.isInteger(v) && v >= 0 && v < (k === 'per' ? 5 : 3)
+  : ['deb', 'fin', 'visite'].includes(k) ? /^\d{4}-\d{2}-\d{2}$/.test(v) : typeof v === 'string' && v.length <= 90;
+const VERROU = {};
+if (PRE) VERROUS.forEach(k => { if (PRE[k] != null && ok(k, PRE[k])) VERROU[k] = true; });
+const empreinte = t => { let x = 0; for (const c of t) x = (x * 31 + c.charCodeAt(0)) | 0; return (x >>> 0).toString(36); };
+const CLE_ = PRE && !STAGE_ ? CLE + ':l' + empreinte(location.hash) : CLE;
 let V = {};
-try { V = JSON.parse(localStorage.getItem(CLE) || '{}') || {}; } catch (e) { V = {}; }
+try { V = JSON.parse(localStorage.getItem(CLE_) || '{}') || {}; } catch (e) { V = {}; }
+if (PRE) {
+  VERROUS.forEach(k => { if (VERROU[k]) V[k] = PRE[k]; });
+  if (!V.__pre) { MODIFIABLES.forEach(k => { if (PRE[k] != null && ok(k, PRE[k]) && !V[k]) V[k] = PRE[k]; }); V.__pre = 1; }
+}
 
 /* Page 1 : champs texte posés sur leurs pointillés (points ; haut du texte). */
 const P1 = [
@@ -123,13 +146,16 @@ function entree(c) {
   const lab = document.createElement('label'); lab.className = c.w > 330 || c.id === 'stag' ? 'large' : '';
   lab.appendChild(document.createTextNode(c.l));
   const i = document.createElement('input'); i.type = c.t || 'text'; i.id = 'c-' + c.id; i.value = V[c.id] || ''; if (!c.t || c.t === 'text' || c.t === 'email' || c.t === 'tel') i.maxLength = 90;
+  if (VERROU[c.id]) { i.disabled = true; const v = document.createElement('span'); v.className = 'verrou'; v.textContent = '🔒 rempli par l’enseignant'; lab.appendChild(i); lab.appendChild(v); return lab; }
   i.addEventListener('input', () => { V[c.id] = i.value; changer(); });
   lab.appendChild(i); return lab;
 }
 function choix(cle, options, lib) {
   const d = document.createElement('div'); d.className = 'choix';
   options.forEach((o, k) => { const b = document.createElement('button'); b.type = 'button'; b.textContent = lib ? lib(o, k) : o; b.className = V[cle] === k ? 'on' : '';
-    b.onclick = () => { V[cle] = V[cle] === k ? null : k; d.querySelectorAll('button').forEach((x, j) => x.classList.toggle('on', V[cle] === j)); changer(); }; d.appendChild(b); });
+    if (VERROU[cle]) b.disabled = true;
+    else b.onclick = () => { V[cle] = V[cle] === k ? null : k; d.querySelectorAll('button').forEach((x, j) => x.classList.toggle('on', V[cle] === j)); changer(); };
+    d.appendChild(b); });
   return d;
 }
 function formulaire() {
@@ -229,12 +255,14 @@ function dessiner() {
 let minuteur = null;
 function changer() {
   dessiner(); clearTimeout(minuteur);
-  minuteur = setTimeout(() => { try { localStorage.setItem(CLE, JSON.stringify(V)); $('etat').textContent = '✓ Gardé sur cet appareil'; } catch (e) { $('etat').textContent = ''; } }, 500);
+  minuteur = setTimeout(() => { try { localStorage.setItem(CLE_, JSON.stringify(V)); $('etat').textContent = '✓ Gardé sur cet appareil'; } catch (e) { $('etat').textContent = ''; } }, 500);
 }
 $('imprimer').onclick = () => window.print();
 $('effacer').onclick = () => { $('confEff').style.display = 'block'; };
 $('non').onclick = () => { $('confEff').style.display = 'none'; };
-$('oui').onclick = () => { V = {}; try { localStorage.removeItem(CLE); } catch (e) {} location.reload(); };
+$('oui').onclick = () => { V = {}; try { localStorage.removeItem(CLE_); } catch (e) {} location.reload(); };
+if (PRE) { const r = document.querySelector('.rappel'); const s = document.createElement('div'); s.style.marginTop = '6px';
+  s.textContent = 'Le stagiaire, la période et les dates ont été remplis par l’enseignant. Les autres informations pré-remplies peuvent être corrigées.'; r.appendChild(s); }
 apercu(); formulaire(); dessiner();
 </script>
 </body>

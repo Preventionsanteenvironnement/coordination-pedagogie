@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Préparer le lien du compte rendu PFMP</title>
+<!--
+  15/12/2026 — Page de l'enseignant : fabrique le lien pré-rempli du compte rendu d'évaluation PFMP (compte-rendu-evaluation.html).
+  Rien n'est envoyé ni enregistré : tout est calculé dans le navigateur. Les informations sont placées après le « # » du lien,
+  partie que le navigateur n'envoie jamais au serveur. Verrouillés chez le tuteur : stagiaire, période, année, dates.
+-->
+<style>
+:root{--ink:#1f2733;--muted:#6b7686;--line:#e6e1d8;--bg:#f6f3ee;--acc:#1d5fae;--ok:#1f9d6b}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Arial,sans-serif}
+main{max-width:720px;margin:auto;padding:20px 16px 40px}
+h1{font-size:20px;margin:0 0 4px}
+p.sous{color:var(--muted);margin:0 0 16px;font-size:14px}
+fieldset{border:1px solid var(--line);background:#fff;border-radius:16px;padding:12px 14px 14px;margin:0 0 12px}
+legend{font-weight:700;font-size:14px;padding:0 6px;color:var(--acc)}
+.champs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+@media (max-width:600px){.champs{grid-template-columns:1fr}}
+label{display:flex;flex-direction:column;gap:4px;font-size:13px;color:var(--muted)}
+label.large{grid-column:1/-1}
+input,select{border:2px solid #e3dbcd;border-radius:10px;padding:9px 10px;font:inherit;font-size:15px;width:100%;background:#fff;color:var(--ink)}
+.verrou{font-size:12px;color:var(--muted)}
+.btn{border:0;border-radius:12px;padding:11px 16px;font:inherit;font-weight:700;font-size:15px;cursor:pointer}
+.pri{background:var(--acc);color:#fff}.sec{background:#f1ece4;color:var(--ink)}
+#lien{width:100%;min-height:90px;font:13px/1.4 ui-monospace,Menlo,monospace;border:2px solid #e3dbcd;border-radius:10px;padding:8px;word-break:break-all}
+.ligne{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.etat{color:var(--ok);font-weight:600;font-size:14px}
+</style>
+</head>
+<body>
+<main>
+ <h1>Lien du compte rendu PFMP</h1>
+ <p class="sous">Pour l’enseignant. Rien n’est enregistré : le lien se fabrique sur cet appareil. Envoyez-le au tuteur depuis votre adresse académique.</p>
+ <fieldset><legend>Verrouillé chez le tuteur</legend><div class="champs">
+  <label class="large">Nom et prénom du stagiaire<input id="stag" maxlength="90"></label>
+  <label>Période n°<select id="per"><option value="">—</option><option value="0">1</option><option value="1">2</option><option value="2">3</option><option value="3">4</option><option value="4">5</option></select></label>
+  <label>Année de<select id="an"><option value="">—</option><option value="0">seconde</option><option value="1">première</option><option value="2">terminale</option></select></label>
+  <label>Date de début<input id="deb" type="date"></label>
+  <label>Date de fin<input id="fin" type="date"></label>
+ </div></fieldset>
+ <fieldset><legend>Pré-rempli, modifiable par le tuteur (facultatif)</legend><div class="champs">
+  <label>Nom de l’organisation<input id="org1" maxlength="90"></label>
+  <label>Suite (adresse…)<input id="org2" maxlength="90"></label>
+  <label>Nom et prénom du tuteur<input id="tut" maxlength="90"></label>
+  <label>Fonction du tuteur<input id="fon" maxlength="90"></label>
+  <label>Email du tuteur<input id="mail" type="email" maxlength="90"></label>
+  <label>Téléphone du tuteur<input id="tel" type="tel" maxlength="90"></label>
+  <label>Date de la visite<input id="visite" type="date"></label>
+ </div></fieldset>
+ <fieldset><legend>Le lien à envoyer</legend>
+  <textarea id="lien" readonly></textarea>
+  <div class="ligne"><button class="btn pri" id="copier">Copier le lien</button><button class="btn sec" id="ouvrir">Ouvrir pour vérifier</button><span class="etat" id="etat"></span></div>
+ </fieldset>
+</main>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const TEXTES = ['stag', 'org1', 'org2', 'tut', 'fon', 'mail', 'tel'], DATES = ['deb', 'fin', 'visite'];
+const base = new URL('compte-rendu-evaluation.html', location.href).href;
+function lien() {
+  const o = {};
+  TEXTES.forEach(k => { const v = $(k).value.trim(); if (v) o[k] = v; });
+  DATES.forEach(k => { if ($(k).value) o[k] = $(k).value; });
+  ['per', 'an'].forEach(k => { if ($(k).value !== '') o[k] = +$(k).value; });
+  const octets = new TextEncoder().encode(JSON.stringify(o));
+  const b64 = btoa(String.fromCharCode(...octets)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  return Object.keys(o).length ? base + '#p=' + b64 : base;
+}
+function maj() { $('lien').value = lien(); $('etat').textContent = ''; }
+document.querySelectorAll('input,select').forEach(e => e.addEventListener('input', maj));
+$('copier').onclick = async () => { try { await navigator.clipboard.writeText($('lien').value); } catch (e) { $('lien').select(); document.execCommand('copy'); } $('etat').textContent = '✓ Copié'; };
+$('ouvrir').onclick = () => window.open($('lien').value, '_blank', 'noopener');
+maj();
+</script>
+</body>
+</html>
