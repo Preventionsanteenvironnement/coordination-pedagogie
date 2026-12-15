@@ -29,6 +29,7 @@ input,select{border:2px solid #e3dbcd;border-radius:10px;padding:9px 10px;font:i
 .pri{background:var(--acc);color:#fff}.sec{background:#f1ece4;color:var(--ink)}
 #lien{width:100%;min-height:90px;font:13px/1.4 ui-monospace,Menlo,monospace;border:2px solid #e3dbcd;border-radius:10px;padding:8px;word-break:break-all}
 .ligne{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px;align-items:center}
+.btn:disabled{opacity:.45;cursor:default}
 .etat{color:var(--ok);font-weight:600;font-size:14px}
 </style>
 </head>
@@ -71,7 +72,10 @@ function lien() {
   const b64 = btoa(String.fromCharCode(...octets)).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
   return Object.keys(o).length ? base + '#p=' + b64 : base;
 }
-function maj() { $('lien').value = lien(); $('etat').textContent = ''; }
+function manque() { const m = []; if (!$('stag').value.trim()) m.push('le stagiaire'); if ($('per').value === '') m.push('la période'); if ($('an').value === '') m.push('l’année');
+  if (!$('deb').value) m.push('la date de début'); if (!$('fin').value) m.push('la date de fin'); if ($('deb').value && $('fin').value && $('fin').value < $('deb').value) m.push('une date de fin après le début'); return m; }
+function maj() { const m = manque(); $('copier').disabled = $('ouvrir').disabled = m.length > 0;
+  $('lien').value = m.length ? 'À compléter : ' + m.join(', ') + '.' : lien(); $('etat').textContent = ''; }
 document.querySelectorAll('input,select').forEach(e => e.addEventListener('input', maj));
 $('copier').onclick = async () => { try { await navigator.clipboard.writeText($('lien').value); } catch (e) { $('lien').select(); document.execCommand('copy'); } $('etat').textContent = '✓ Copié'; };
 $('ouvrir').onclick = () => window.open($('lien').value, '_blank', 'noopener');
