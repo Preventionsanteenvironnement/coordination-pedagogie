@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light">
+<title>Accueil d’une élève — réponses</title>
+<style>
+/* Réponses des enseignants (page de la coordination, lien avec clé : …/accueil-eleve/resultats.html?k=<clé>) — 15/12/2026.
+   Lit : coordination_demandes_aesh, réponses dont « epreuve » = cette demande et source « accueil-eleve » ; « prenom » = code du lien
+   de l'enseignant ; la DERNIÈRE réponse de chaque enseignant compte. */
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#eef2f7;color:#0f172a}
+.page{max-width:1150px;margin:0 auto;padding:18px 14px 40px}
+h1{font-size:22px;margin:6px 0 4px}.intro{font-size:14.5px;color:#334155;margin:4px 0}
+.sem{display:flex;gap:8px;margin:10px 0}.sem button,.outil button{padding:7px 12px;border-radius:9px;border:1px solid #1e3a8a;background:#fff;cursor:pointer;font:inherit;font-size:14px}.sem button[aria-pressed=true]{background:#1e3a8a;color:#fff}
+.leg span{display:inline-block;margin-right:14px;font-size:13px}
+.compte{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0}.compte div{background:#fff;border-radius:10px;padding:8px 12px;font-size:13px}.compte b{font-size:20px;display:block}
+.grille{display:grid;grid-template-columns:repeat(5,minmax(150px,1fr));gap:8px;overflow-x:auto}
+.col h2{margin:0 0 6px;font-size:14px;background:#1e3a8a;color:#fff;padding:6px;border-radius:8px;text-align:center}
+.r{background:#fff;border-radius:9px;padding:6px 8px;margin-bottom:6px;font-size:12.5px;border-left:6px solid #f59e0b}
+.r.oui{border-left-color:#16a34a;background:#f0fdf4}.r.non{border-left-color:#94a3b8;color:#64748b;background:#f8fafc}.r.toi{border-left-color:#7c3aed;background:#f5f3ff}
+.r b{display:block;font-size:13px}.r i{font-style:normal;font-weight:700}
+table{border-collapse:collapse;width:100%;background:#fff;border-radius:10px;overflow:hidden;font-size:13.5px;margin-top:8px}td,th{border-bottom:1px solid #e2e8f0;padding:7px 9px;text-align:left;vertical-align:top}th{background:#f1f5f9}
+.msg{background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;border-radius:10px;padding:10px 12px}
+</style>
+</head>
+<body>
+<main id="app" class="page"><p>Chargement…</p></main>
+<script type="module">
+const firebaseConfig = { apiKey:"AIzaSyBj_GXG8ln3GAxNXxiJkT2HPSWIHJpc1lA", authDomain:"coordination-pedagogie.firebaseapp.com",
+  projectId:"coordination-pedagogie", storageBucket:"coordination-pedagogie.firebasestorage.app", messagingSenderId:"526058585010", appId:"1:526058585010:web:ba4dd6d9c8281ba5bf02ab" };
+const COL = 'coordination_demandes_aesh', SOURCE = 'accueil-eleve', DEMANDE = 'epreuve_accueilb2gatl2202701', CLE_SHA = 'c258335a3224ec3610170b545e6674867e8ef581eed3b88d3dba8484bac42348';
+const C = [{"n": 0, "date": "2027-01-04", "d": "9h30", "f": "10h30", "c": "BTAGO2", "m": "Maths", "p": "Giacometti"}, {"n": 1, "date": "2027-01-04", "d": "10h30", "f": "11h30", "c": "BTAGO1", "m": "Maths", "p": "Giacometti"}, {"n": 2, "date": "2027-01-04", "d": "10h30", "f": "11h30", "c": "BTAGO2", "m": "Anglais", "p": "Bourgey"}, {"n": 3, "date": "2027-01-05", "d": "8h30", "f": "9h30", "c": "C1VAN + C2VAN", "m": "Maths-sciences", "p": "Subero-Couroyer"}, {"n": 4, "date": "2027-01-05", "d": "8h30", "f": "9h30", "c": "C1CAN", "m": "PSE", "p": "toi"}, {"n": 5, "date": "2027-01-05", "d": "8h30", "f": "9h30", "c": "BTAGO1 + BTAGO2", "m": "Arts appliqués", "p": "Bertrand"}, {"n": 6, "date": "2027-01-05", "d": "9h30", "f": "10h30", "c": "C2HORT", "m": "Maths-sciences", "p": "Seger"}, {"n": 7, "date": "2027-01-06", "d": "8h30", "f": "9h30", "c": "C1HORT", "m": "Français-histoire-géo", "p": "Barrel"}, {"n": 8, "date": "2027-01-06", "d": "8h30", "f": "9h30", "c": "C2HORT", "m": "Anglais", "p": "Bourgey"}, {"n": 9, "date": "2027-01-06", "d": "9h", "f": "10h30", "c": "BTAGO1 + BTAGO2", "m": "PSE", "p": "toi"}, {"n": 10, "date": "2027-01-06", "d": "9h30", "f": "10h30", "c": "C2HORT", "m": "Français-histoire-géo", "p": "Barrel"}, {"n": 11, "date": "2027-01-06", "d": "10h30", "f": "11h30", "c": "C2HORT", "m": "Maths-sciences", "p": "Seger"}, {"n": 12, "date": "2027-01-06", "d": "10h30", "f": "11h30", "c": "C1VAN + C2VAN", "m": "Arts appliqués", "p": "Bertrand"}, {"n": 13, "date": "2027-01-06", "d": "10h30", "f": "11h30", "c": "BTAGO1 + BTAGO2", "m": "Français", "p": "Minardi"}, {"n": 14, "date": "2027-01-06", "d": "11h30", "f": "12h30", "c": "C1VAN + C2VAN", "m": "Anglais", "p": "Bourgey"}, {"n": 15, "date": "2027-01-06", "d": "11h30", "f": "12h30", "c": "BTAGO2", "m": "Maths", "p": "Giacometti"}, {"n": 16, "date": "2027-01-07", "d": "8h30", "f": "9h30", "c": "C1VAN", "m": "Atelier artistique", "p": "Sebert"}, {"n": 17, "date": "2027-01-07", "d": "8h30", "f": "9h30", "c": "C1VAN + C2VAN", "m": "PSE", "p": "toi"}, {"n": 18, "date": "2027-01-07", "d": "8h30", "f": "9h30", "c": "C1CAN", "m": "Accomp. perso. maths", "p": "Langlais"}, {"n": 19, "date": "2027-01-07", "d": "8h30", "f": "9h30", "c": "BTAGO1", "m": "Maths", "p": "Giacometti"}, {"n": 20, "date": "2027-01-07", "d": "8h30", "f": "9h30", "c": "BTAGO2", "m": "Français", "p": "Minardi"}, {"n": 21, "date": "2027-01-07", "d": "9h30", "f": "11h", "c": "C1CAN", "m": "Arts appliqués", "p": "Bertrand"}, {"n": 22, "date": "2027-01-07", "d": "9h30", "f": "10h30", "c": "BTAGO1 + BTAGO2", "m": "Anglais", "p": "Bourgey"}, {"n": 23, "date": "2027-01-07", "d": "11h30", "f": "12h30", "c": "C1CAN", "m": "Anglais", "p": "Bourgey"}, {"n": 24, "date": "2027-01-08", "d": "8h30", "f": "9h30", "c": "C1HORT", "m": "Anglais", "p": "Seguin"}, {"n": 25, "date": "2027-01-08", "d": "8h30", "f": "9h30", "c": "C2HORT", "m": "Français-histoire-géo", "p": "Barrel"}, {"n": 26, "date": "2027-01-08", "d": "8h30", "f": "9h30", "c": "C1VAN + C2VAN", "m": "Maths-sciences", "p": "Subero-Couroyer"}, {"n": 27, "date": "2027-01-08", "d": "8h30", "f": "9h30", "c": "BTAGO1 + BTAGO2", "m": "Français", "p": "Minardi"}, {"n": 28, "date": "2027-01-08", "d": "9h30", "f": "10h30", "c": "C1HORT", "m": "Français-histoire-géo", "p": "Barrel"}, {"n": 29, "date": "2027-01-08", "d": "9h30", "f": "10h30", "c": "C2HORT", "m": "PSE", "p": "toi"}, {"n": 30, "date": "2027-01-08", "d": "9h30", "f": "10h30", "c": "C1VAN + C2VAN", "m": "Français-histoire-géo", "p": "Milleret"}, {"n": 31, "date": "2027-01-08", "d": "10h30", "f": "11h30", "c": "C1HORT", "m": "Maths-sciences", "p": "Langlais"}, {"n": 32, "date": "2027-01-08", "d": "10h30", "f": "11h30", "c": "C2HORT", "m": "Anglais", "p": "Bourgey"}, {"n": 33, "date": "2027-01-08", "d": "10h30", "f": "11h30", "c": "C1CAN", "m": "Français-histoire-géo", "p": "Milleret"}, {"n": 34, "date": "2027-01-08", "d": "11h30", "f": "12h30", "c": "C1HORT", "m": "PSE", "p": "toi"}, {"n": 35, "date": "2027-01-11", "d": "9h30", "f": "10h30", "c": "BTAGO2", "m": "Maths", "p": "Giacometti"}, {"n": 36, "date": "2027-01-11", "d": "10h30", "f": "11h30", "c": "BTAGO1", "m": "Maths", "p": "Giacometti"}, {"n": 37, "date": "2027-01-11", "d": "10h30", "f": "11h30", "c": "BTAGO2", "m": "Anglais", "p": "Bourgey"}, {"n": 38, "date": "2027-01-12", "d": "8h30", "f": "9h30", "c": "C1VAN + C2VAN", "m": "Accomp. perso. maths", "p": "Subero-Couroyer"}, {"n": 39, "date": "2027-01-12", "d": "8h30", "f": "9h30", "c": "C1CAN", "m": "PSE", "p": "toi"}, {"n": 40, "date": "2027-01-12", "d": "8h30", "f": "9h30", "c": "BTAGO1 + BTAGO2", "m": "Arts appliqués", "p": "Bertrand"}, {"n": 41, "date": "2027-01-12", "d": "9h30", "f": "10h30", "c": "C2HORT", "m": "Maths-sciences", "p": "Seger"}, {"n": 42, "date": "2027-01-13", "d": "8h30", "f": "9h30", "c": "C1HORT", "m": "Français-histoire-géo", "p": "Barrel"}, {"n": 43, "date": "2027-01-13", "d": "8h30", "f": "9h30", "c": "C2HORT", "m": "Anglais", "p": "Bourgey"}, {"n": 44, "date": "2027-01-13", "d": "9h", "f": "10h30", "c": "BTAGO1 + BTAGO2", "m": "PSE", "p": "toi"}, {"n": 45, "date": "2027-01-13", "d": "9h30", "f": "10h30", "c": "C2HORT", "m": "Français-histoire-géo", "p": "Barrel"}, {"n": 46, "date": "2027-01-13", "d": "10h30", "f": "11h30", "c": "C2HORT", "m": "Maths-sciences", "p": "Seger"}, {"n": 47, "date": "2027-01-13", "d": "10h30", "f": "11h30", "c": "C1VAN + C2VAN", "m": "Arts appliqués", "p": "Bertrand"}, {"n": 48, "date": "2027-01-13", "d": "10h30", "f": "11h30", "c": "BTAGO1 + BTAGO2", "m": "Français", "p": "Minardi"}, {"n": 49, "date": "2027-01-13", "d": "11h30", "f": "12h30", "c": "C1VAN + C2VAN", "m": "Anglais", "p": "Bourgey"}, {"n": 50, "date": "2027-01-13", "d": "11h30", "f": "12h30", "c": "BTAGO1", "m": "Espagnol", "p": "Pedrot"}, {"n": 51, "date": "2027-01-13", "d": "11h30", "f": "12h30", "c": "BTAGO2", "m": "Maths", "p": "Giacometti"}, {"n": 52, "date": "2027-01-14", "d": "8h30", "f": "9h30", "c": "C1VAN + C2VAN", "m": "Arts appliqués", "p": "Bertrand"}, {"n": 53, "date": "2027-01-14", "d": "8h30", "f": "9h30", "c": "C1VAN", "m": "Atelier artistique", "p": "Sebert"}, {"n": 54, "date": "2027-01-14", "d": "8h30", "f": "9h30", "c": "C1CAN", "m": "PSE", "p": "toi"}, {"n": 55, "date": "2027-01-14", "d": "8h30", "f": "9h30", "c": "BTAGO1", "m": "Maths", "p": "Giacometti"}, {"n": 56, "date": "2027-01-14", "d": "8h30", "f": "9h30", "c": "BTAGO2", "m": "Espagnol", "p": "Pedrot"}, {"n": 57, "date": "2027-01-14", "d": "9h30", "f": "11h", "c": "C1CAN", "m": "Arts appliqués", "p": "Bertrand"}, {"n": 58, "date": "2027-01-14", "d": "9h30", "f": "10h30", "c": "BTAGO1", "m": "Français", "p": "Minardi"}, {"n": 59, "date": "2027-01-14", "d": "9h30", "f": "10h30", "c": "BTAGO2", "m": "Maths", "p": "Giacometti"}, {"n": 60, "date": "2027-01-14", "d": "11h30", "f": "12h30", "c": "C1CAN", "m": "Anglais", "p": "Bourgey"}, {"n": 61, "date": "2027-01-15", "d": "8h30", "f": "9h30", "c": "C1HORT", "m": "Anglais", "p": "Seguin"}, {"n": 62, "date": "2027-01-15", "d": "8h30", "f": "9h30", "c": "C2HORT", "m": "Français-histoire-géo", "p": "Barrel"}, {"n": 63, "date": "2027-01-15", "d": "8h30", "f": "9h30", "c": "C1VAN + C2VAN", "m": "Maths-sciences", "p": "Subero-Couroyer"}, {"n": 64, "date": "2027-01-15", "d": "8h30", "f": "9h30", "c": "BTAGO1 + BTAGO2", "m": "Français", "p": "Minardi"}, {"n": 65, "date": "2027-01-15", "d": "9h30", "f": "10h30", "c": "C1HORT", "m": "Français-histoire-géo", "p": "Barrel"}, {"n": 66, "date": "2027-01-15", "d": "9h30", "f": "10h30", "c": "C2HORT", "m": "PSE", "p": "toi"}, {"n": 67, "date": "2027-01-15", "d": "9h30", "f": "10h30", "c": "C1VAN + C2VAN", "m": "Français-histoire-géo", "p": "Milleret"}, {"n": 68, "date": "2027-01-15", "d": "10h30", "f": "11h30", "c": "C1HORT", "m": "Maths-sciences", "p": "Langlais"}, {"n": 69, "date": "2027-01-15", "d": "10h30", "f": "11h30", "c": "C2HORT", "m": "Anglais", "p": "Bourgey"}, {"n": 70, "date": "2027-01-15", "d": "10h30", "f": "11h30", "c": "C1CAN", "m": "Français-histoire-géo", "p": "Milleret"}, {"n": 71, "date": "2027-01-15", "d": "11h30", "f": "12h30", "c": "C1HORT", "m": "PSE", "p": "toi"}];
+const P = {"mqmnldqq6m": {"civ": "M.", "nom": "Bourgey", "c": [2, 8, 14, 22, 23, 32, 37, 43, 49, 60, 69]}, "6uy6dm849p": {"civ": "M.", "nom": "Giacometti", "c": [0, 1, 15, 19, 35, 36, 51, 55, 59]}, "28d4871bg8": {"civ": "M.", "nom": "Barrel", "c": [7, 10, 25, 28, 42, 45, 62, 65]}, "llj37p3n1t": {"civ": "Mme", "nom": "Bertrand", "c": [5, 12, 21, 40, 47, 52, 57]}, "h1htsci5cc": {"civ": "Mme", "nom": "Minardi", "c": [13, 20, 27, 48, 58, 64]}, "35wc3dc20m": {"civ": "Mme", "nom": "Subero-Couroyer", "c": [3, 26, 38, 63]}, "y3zmkl9guh": {"civ": "Mme", "nom": "Seger", "c": [6, 11, 41, 46]}, "v3vtkpimlx": {"civ": "M.", "nom": "Milleret", "c": [30, 33, 67, 70]}, "vc86vl8szi": {"civ": "Mme", "nom": "Langlais", "c": [18, 31, 68]}, "70fytscohl": {"civ": "M.", "nom": "Sebert", "c": [16, 53]}, "1w858qcbda": {"civ": "Mme", "nom": "Seguin", "c": [24, 61]}, "hj0o1egbv5": {"civ": "Mme", "nom": "Pedrot", "c": [50, 56]}, "ku4c44hxuv": {"civ": "", "nom": "ESSAI (Brahim)", "c": [2, 8], "essai": true}};
+const app$ = document.getElementById('app');
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const sha = async s => [...new Uint8Array(await crypto.subtle.digest('SHA-256', new TextEncoder().encode(s)))].map(x => x.toString(16).padStart(2, '0')).join('');
+const k = new URLSearchParams(location.search).get('k') || '';
+if (await sha(k) !== CLE_SHA){ app$.innerHTML = '<h1>Page réservée</h1><p class="intro">Ouvrez le lien complet de la page des réponses.</p>'; throw new Error('clé'); }
+let FS, db;
+try {
+  FS = window.__FIRESTORE_SHIM__ || await import('https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js');
+  let app = null;
+  if (!window.__FIRESTORE_SHIM__) { const { initializeApp } = await import('https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js'); app = initializeApp(firebaseConfig, 'accueil-eleve-resultats'); }
+  db = FS.getFirestore(app);
+} catch (e) { app$.innerHTML = '<p class="msg">Pas de connexion au serveur. Rechargez la page.</p>'; throw e; }
+let sem = 0, dernieres = {};
+async function charger(){
+  try {
+    const snap = await FS.getDocs(FS.query(FS.collection(db, COL), FS.where('epreuve', '==', DEMANDE)));
+    dernieres = {};
+    snap.forEach(d => { const x = d.data(); if (x.source !== SOURCE || x.type !== 'reponse' || !P[x.prenom] || P[x.prenom].essai) return; if (!dernieres[x.prenom] || String(x.creeLe) > String(dernieres[x.prenom].creeLe)) dernieres[x.prenom] = x; });
+    rendre();
+  } catch (e) { app$.innerHTML = `<p class="msg">Lecture impossible (${esc(e?.code || e?.message || e)}). Rechargez la page.</p>`; }
+}
+function etat(n){ const c = C[n]; if (c.p === 'toi') return 'toi';
+  const code = Object.keys(P).find(x => !P[x].essai && P[x].c.includes(n)); const r = code && dernieres[code]; if (!r) return 'att';
+  const t = (r.seances || []).find(y => y.n === n); return t ? t.dispo : 'att'; }
+function rendre(){
+  const days = [['2027-01-04','2027-01-05','2027-01-06','2027-01-07','2027-01-08'],['2027-01-11','2027-01-12','2027-01-13','2027-01-14','2027-01-15']][sem];
+  const tout = C.map((c, n) => etat(n)), nb = v => tout.filter(x => x === v).length;
+  const nbProfs = Object.values(P).filter(p => !p.essai).length, repondu = Object.keys(dernieres).length;
+  let h = `<h1>Accueil de l’élève (B2GATL2) — réponses des professeurs</h1><p class="intro">Matins du 4 au 15 janvier. La dernière réponse de chaque professeur compte. <button onclick="location.reload()" style="margin-left:6px">Actualiser</button></p>
+  <div class="compte"><div><b>${repondu} / ${nbProfs}</b>professeurs ont répondu</div><div><b>${nb('oui')}</b>créneaux qui conviennent</div><div><b>${nb('non')}</b>ne conviennent pas</div><div><b>${nb('att')}</b>sans réponse</div><div><b>${nb('toi')}</b>tes cours</div></div>
+  <div class="sem" role="group" aria-label="Semaine"><button aria-pressed="${sem === 0}" data-s="0">Semaine du 4 janvier</button><button aria-pressed="${sem === 1}" data-s="1">Semaine du 11 janvier</button></div>
+  <div class="leg"><span>🟩 convient</span><span>⬜ ne convient pas</span><span>🟧 pas encore de réponse</span><span>🟪 ton cours</span></div><div class="grille">`;
+  ['Lundi','Mardi','Mercredi','Jeudi','Vendredi'].forEach((j, i) => { h += `<div class="col"><h2>${j} ${+days[i].slice(8)}</h2>`;
+    C.forEach((c, n) => { if (c.date !== days[i]) return; const e = etat(n), lib = { oui: 'convient', non: 'ne convient pas', att: 'pas de réponse', toi: 'ton cours' }[e];
+      const pr = c.p === 'toi' ? 'toi' : (P[Object.keys(P).find(x => !P[x].essai && P[x].c.includes(n))] || {}).civ + ' ' + c.p;
+      h += `<div class="r ${e}"><b>${esc(c.d)} – ${esc(c.f)}</b>${esc(c.c)} · ${esc(c.m)}<br>${esc(pr)} · <i>${lib}</i></div>`; });
+    h += '</div>'; });
+  h += '</div><h2 style="font-size:17px;margin:20px 0 4px">Par professeur</h2><table><tr><th>Professeur</th><th>Réponse</th><th>Un mot</th></tr>';
+  Object.entries(P).filter(([, p]) => !p.essai).sort((a, b) => a[1].nom.localeCompare(b[1].nom)).forEach(([code, p]) => { const r = dernieres[code];
+    const o = r ? (r.seances || []).filter(x => x.dispo === 'oui').length : 0;
+    h += `<tr><td>${esc(p.civ + ' ' + p.nom)}</td><td>${r ? `${o} / ${p.c.length} créneaux conviennent · le ${esc(new Date(r.creeLe).toLocaleString('fr-FR', { dateStyle: 'short', timeStyle: 'short' }))}` : '<i>pas encore répondu</i>'}</td><td>${esc(r?.commentaire || '')}</td></tr>`; });
+  app$.innerHTML = h + '</table>';
+}
+app$.addEventListener('click', ev => { const b = ev.target.closest('[data-s]'); if (b){ sem = +b.dataset.s; rendre(); } });
+charger();
+</script>
+</body>
+</html>

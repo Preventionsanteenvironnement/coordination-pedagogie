@@ -1,0 +1,121 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex">
+<meta name="color-scheme" content="light">
+<title>Accueil d’une élève</title>
+<style>
+/* ═══════════════════════════════════════════════════════════════════════════
+   Accueil d’une élève en classe pendant une période de stage — page en ligne, enseignant (15/12/2026)
+   La coordination envoie à chaque enseignant SON lien (…/accueil-eleve/?p=<code>) ; il dit, créneau par
+   créneau, si l’élève peut venir dans son cours. Il peut renvoyer : la dernière réponse compte.
+   Écrit : coordination_demandes_aesh / reponse_<id> (création seule), source « accueil-eleve », EXACTEMENT dans la forme
+   que les règles Firestore acceptent déjà pour les renforts AESH (aucune règle changée) : « epreuve » = identifiant
+   de cette demande, « prenom » = CODE du lien de l’enseignant (jamais son nom), « seances » = ses créneaux.
+   AUCUN NOM D’ÉLÈVE, rien sur sa santé : « une élève de 2de AGOrA (B2GATL2) ».
+   ═══════════════════════════════════════════════════════════════════════════ */
+body{margin:0;font-family:-apple-system,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#eef2f7;color:#0f172a;line-height:1.45}
+:focus-visible{outline:3px solid #4f46e5;outline-offset:3px}
+.page{max-width:620px;margin:0 auto;padding:18px 14px 120px}
+h1{font-size:22px;margin:6px 0 4px}.intro{font-size:15px;line-height:1.5;color:#334155}
+.carte{background:#fff;border-radius:16px;padding:14px 16px;margin:12px 0;box-shadow:0 1px 3px #0001}
+.eleve{display:flex;gap:12px;align-items:center}.ic{width:44px;height:44px;border-radius:12px;background:#ede9fe;display:grid;place-items:center;font-size:22px;flex:none}
+.eleve b{display:block;font-size:16px}.eleve span{font-size:13px;color:#475569}
+.info{font-size:14px;line-height:1.5;color:#334155}.info ul{margin:0;padding-left:20px}.info li{margin:3px 0}
+.jour{font-size:12px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:#475569;margin:18px 4px 6px}
+.cr{background:#fff;border-radius:14px;padding:12px 14px;margin:8px 0;box-shadow:0 1px 3px #0001;border:2px solid transparent}
+.cr.oui{border-color:#16a34a;background:#f0fdf4}.cr.non{border-color:#cbd5e1;background:#f8fafc}
+.cr .h{font-weight:700;font-size:15.5px}.cr .d{font-size:13.5px;color:#475569;margin-top:2px}
+.ch{display:flex;gap:8px;margin-top:10px}.ch button{flex:1;padding:10px 6px;font-size:14px;border-radius:11px;border:1.5px solid #cbd5e1;background:#fff;font-weight:600;cursor:pointer;color:#0f172a}
+.ch button.o[aria-pressed=true]{background:#16a34a;border-color:#16a34a;color:#fff}.ch button.n[aria-pressed=true]{background:#475569;border-color:#475569;color:#fff}
+.tout button{width:100%;padding:10px;border-radius:10px;border:1px dashed #64748b;background:#fff;font-size:14px;cursor:pointer;color:#0f172a}
+.barre{position:fixed;left:0;right:0;bottom:0;background:#fff;border-top:1px solid #e2e8f0;padding:10px 14px calc(10px + env(safe-area-inset-bottom))}
+.barre .in{max-width:620px;margin:0 auto;display:flex;align-items:center;gap:10px}.barre span{flex:1;font-size:14px;color:#475569}
+.envoi{padding:13px 20px;border-radius:12px;border:0;background:#1e3a8a;color:#fff;font-size:16px;font-weight:700;cursor:pointer}.envoi[disabled]{opacity:.6}
+textarea{width:100%;box-sizing:border-box;border:1px solid #cbd5e1;border-radius:10px;padding:9px;font:inherit;min-height:60px}
+.ok{text-align:center;padding:30px 16px}.ok .big{font-size:50px}
+.msg{background:#fef2f2;border:1px solid #fca5a5;color:#991b1b;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:14px}
+.deja{background:#ecfdf5;border:1px solid #6ee7b7;color:#065f46;border-radius:10px;padding:10px 12px;margin:10px 0;font-size:14px}
+</style>
+</head>
+<body>
+<main id="app" class="page" tabindex="-1"><p>Chargement…</p></main>
+<script type="module">
+const firebaseConfig = { apiKey:"AIzaSyBj_GXG8ln3GAxNXxiJkT2HPSWIHJpc1lA", authDomain:"coordination-pedagogie.firebaseapp.com",
+  projectId:"coordination-pedagogie", storageBucket:"coordination-pedagogie.firebasestorage.app", messagingSenderId:"526058585010", appId:"1:526058585010:web:ba4dd6d9c8281ba5bf02ab" };
+const COL = 'coordination_demandes_aesh', SOURCE = 'accueil-eleve', DEMANDE = 'epreuve_accueilb2gatl2202701', DELAI = 15000;
+/* créneaux du matin, du 4 au 15 janvier (source : UBEO) ; chaque enseignant ne voit que les siens */
+const C = [{"n": 0, "date": "2027-01-04", "d": "9h30", "f": "10h30", "c": "BTAGO2", "m": "Maths", "p": "Giacometti"}, {"n": 1, "date": "2027-01-04", "d": "10h30", "f": "11h30", "c": "BTAGO1", "m": "Maths", "p": "Giacometti"}, {"n": 2, "date": "2027-01-04", "d": "10h30", "f": "11h30", "c": "BTAGO2", "m": "Anglais", "p": "Bourgey"}, {"n": 3, "date": "2027-01-05", "d": "8h30", "f": "9h30", "c": "C1VAN + C2VAN", "m": "Maths-sciences", "p": "Subero-Couroyer"}, {"n": 4, "date": "2027-01-05", "d": "8h30", "f": "9h30", "c": "C1CAN", "m": "PSE", "p": "toi"}, {"n": 5, "date": "2027-01-05", "d": "8h30", "f": "9h30", "c": "BTAGO1 + BTAGO2", "m": "Arts appliqués", "p": "Bertrand"}, {"n": 6, "date": "2027-01-05", "d": "9h30", "f": "10h30", "c": "C2HORT", "m": "Maths-sciences", "p": "Seger"}, {"n": 7, "date": "2027-01-06", "d": "8h30", "f": "9h30", "c": "C1HORT", "m": "Français-histoire-géo", "p": "Barrel"}, {"n": 8, "date": "2027-01-06", "d": "8h30", "f": "9h30", "c": "C2HORT", "m": "Anglais", "p": "Bourgey"}, {"n": 9, "date": "2027-01-06", "d": "9h", "f": "10h30", "c": "BTAGO1 + BTAGO2", "m": "PSE", "p": "toi"}, {"n": 10, "date": "2027-01-06", "d": "9h30", "f": "10h30", "c": "C2HORT", "m": "Français-histoire-géo", "p": "Barrel"}, {"n": 11, "date": "2027-01-06", "d": "10h30", "f": "11h30", "c": "C2HORT", "m": "Maths-sciences", "p": "Seger"}, {"n": 12, "date": "2027-01-06", "d": "10h30", "f": "11h30", "c": "C1VAN + C2VAN", "m": "Arts appliqués", "p": "Bertrand"}, {"n": 13, "date": "2027-01-06", "d": "10h30", "f": "11h30", "c": "BTAGO1 + BTAGO2", "m": "Français", "p": "Minardi"}, {"n": 14, "date": "2027-01-06", "d": "11h30", "f": "12h30", "c": "C1VAN + C2VAN", "m": "Anglais", "p": "Bourgey"}, {"n": 15, "date": "2027-01-06", "d": "11h30", "f": "12h30", "c": "BTAGO2", "m": "Maths", "p": "Giacometti"}, {"n": 16, "date": "2027-01-07", "d": "8h30", "f": "9h30", "c": "C1VAN", "m": "Atelier artistique", "p": "Sebert"}, {"n": 17, "date": "2027-01-07", "d": "8h30", "f": "9h30", "c": "C1VAN + C2VAN", "m": "PSE", "p": "toi"}, {"n": 18, "date": "2027-01-07", "d": "8h30", "f": "9h30", "c": "C1CAN", "m": "Accomp. perso. maths", "p": "Langlais"}, {"n": 19, "date": "2027-01-07", "d": "8h30", "f": "9h30", "c": "BTAGO1", "m": "Maths", "p": "Giacometti"}, {"n": 20, "date": "2027-01-07", "d": "8h30", "f": "9h30", "c": "BTAGO2", "m": "Français", "p": "Minardi"}, {"n": 21, "date": "2027-01-07", "d": "9h30", "f": "11h", "c": "C1CAN", "m": "Arts appliqués", "p": "Bertrand"}, {"n": 22, "date": "2027-01-07", "d": "9h30", "f": "10h30", "c": "BTAGO1 + BTAGO2", "m": "Anglais", "p": "Bourgey"}, {"n": 23, "date": "2027-01-07", "d": "11h30", "f": "12h30", "c": "C1CAN", "m": "Anglais", "p": "Bourgey"}, {"n": 24, "date": "2027-01-08", "d": "8h30", "f": "9h30", "c": "C1HORT", "m": "Anglais", "p": "Seguin"}, {"n": 25, "date": "2027-01-08", "d": "8h30", "f": "9h30", "c": "C2HORT", "m": "Français-histoire-géo", "p": "Barrel"}, {"n": 26, "date": "2027-01-08", "d": "8h30", "f": "9h30", "c": "C1VAN + C2VAN", "m": "Maths-sciences", "p": "Subero-Couroyer"}, {"n": 27, "date": "2027-01-08", "d": "8h30", "f": "9h30", "c": "BTAGO1 + BTAGO2", "m": "Français", "p": "Minardi"}, {"n": 28, "date": "2027-01-08", "d": "9h30", "f": "10h30", "c": "C1HORT", "m": "Français-histoire-géo", "p": "Barrel"}, {"n": 29, "date": "2027-01-08", "d": "9h30", "f": "10h30", "c": "C2HORT", "m": "PSE", "p": "toi"}, {"n": 30, "date": "2027-01-08", "d": "9h30", "f": "10h30", "c": "C1VAN + C2VAN", "m": "Français-histoire-géo", "p": "Milleret"}, {"n": 31, "date": "2027-01-08", "d": "10h30", "f": "11h30", "c": "C1HORT", "m": "Maths-sciences", "p": "Langlais"}, {"n": 32, "date": "2027-01-08", "d": "10h30", "f": "11h30", "c": "C2HORT", "m": "Anglais", "p": "Bourgey"}, {"n": 33, "date": "2027-01-08", "d": "10h30", "f": "11h30", "c": "C1CAN", "m": "Français-histoire-géo", "p": "Milleret"}, {"n": 34, "date": "2027-01-08", "d": "11h30", "f": "12h30", "c": "C1HORT", "m": "PSE", "p": "toi"}, {"n": 35, "date": "2027-01-11", "d": "9h30", "f": "10h30", "c": "BTAGO2", "m": "Maths", "p": "Giacometti"}, {"n": 36, "date": "2027-01-11", "d": "10h30", "f": "11h30", "c": "BTAGO1", "m": "Maths", "p": "Giacometti"}, {"n": 37, "date": "2027-01-11", "d": "10h30", "f": "11h30", "c": "BTAGO2", "m": "Anglais", "p": "Bourgey"}, {"n": 38, "date": "2027-01-12", "d": "8h30", "f": "9h30", "c": "C1VAN + C2VAN", "m": "Accomp. perso. maths", "p": "Subero-Couroyer"}, {"n": 39, "date": "2027-01-12", "d": "8h30", "f": "9h30", "c": "C1CAN", "m": "PSE", "p": "toi"}, {"n": 40, "date": "2027-01-12", "d": "8h30", "f": "9h30", "c": "BTAGO1 + BTAGO2", "m": "Arts appliqués", "p": "Bertrand"}, {"n": 41, "date": "2027-01-12", "d": "9h30", "f": "10h30", "c": "C2HORT", "m": "Maths-sciences", "p": "Seger"}, {"n": 42, "date": "2027-01-13", "d": "8h30", "f": "9h30", "c": "C1HORT", "m": "Français-histoire-géo", "p": "Barrel"}, {"n": 43, "date": "2027-01-13", "d": "8h30", "f": "9h30", "c": "C2HORT", "m": "Anglais", "p": "Bourgey"}, {"n": 44, "date": "2027-01-13", "d": "9h", "f": "10h30", "c": "BTAGO1 + BTAGO2", "m": "PSE", "p": "toi"}, {"n": 45, "date": "2027-01-13", "d": "9h30", "f": "10h30", "c": "C2HORT", "m": "Français-histoire-géo", "p": "Barrel"}, {"n": 46, "date": "2027-01-13", "d": "10h30", "f": "11h30", "c": "C2HORT", "m": "Maths-sciences", "p": "Seger"}, {"n": 47, "date": "2027-01-13", "d": "10h30", "f": "11h30", "c": "C1VAN + C2VAN", "m": "Arts appliqués", "p": "Bertrand"}, {"n": 48, "date": "2027-01-13", "d": "10h30", "f": "11h30", "c": "BTAGO1 + BTAGO2", "m": "Français", "p": "Minardi"}, {"n": 49, "date": "2027-01-13", "d": "11h30", "f": "12h30", "c": "C1VAN + C2VAN", "m": "Anglais", "p": "Bourgey"}, {"n": 50, "date": "2027-01-13", "d": "11h30", "f": "12h30", "c": "BTAGO1", "m": "Espagnol", "p": "Pedrot"}, {"n": 51, "date": "2027-01-13", "d": "11h30", "f": "12h30", "c": "BTAGO2", "m": "Maths", "p": "Giacometti"}, {"n": 52, "date": "2027-01-14", "d": "8h30", "f": "9h30", "c": "C1VAN + C2VAN", "m": "Arts appliqués", "p": "Bertrand"}, {"n": 53, "date": "2027-01-14", "d": "8h30", "f": "9h30", "c": "C1VAN", "m": "Atelier artistique", "p": "Sebert"}, {"n": 54, "date": "2027-01-14", "d": "8h30", "f": "9h30", "c": "C1CAN", "m": "PSE", "p": "toi"}, {"n": 55, "date": "2027-01-14", "d": "8h30", "f": "9h30", "c": "BTAGO1", "m": "Maths", "p": "Giacometti"}, {"n": 56, "date": "2027-01-14", "d": "8h30", "f": "9h30", "c": "BTAGO2", "m": "Espagnol", "p": "Pedrot"}, {"n": 57, "date": "2027-01-14", "d": "9h30", "f": "11h", "c": "C1CAN", "m": "Arts appliqués", "p": "Bertrand"}, {"n": 58, "date": "2027-01-14", "d": "9h30", "f": "10h30", "c": "BTAGO1", "m": "Français", "p": "Minardi"}, {"n": 59, "date": "2027-01-14", "d": "9h30", "f": "10h30", "c": "BTAGO2", "m": "Maths", "p": "Giacometti"}, {"n": 60, "date": "2027-01-14", "d": "11h30", "f": "12h30", "c": "C1CAN", "m": "Anglais", "p": "Bourgey"}, {"n": 61, "date": "2027-01-15", "d": "8h30", "f": "9h30", "c": "C1HORT", "m": "Anglais", "p": "Seguin"}, {"n": 62, "date": "2027-01-15", "d": "8h30", "f": "9h30", "c": "C2HORT", "m": "Français-histoire-géo", "p": "Barrel"}, {"n": 63, "date": "2027-01-15", "d": "8h30", "f": "9h30", "c": "C1VAN + C2VAN", "m": "Maths-sciences", "p": "Subero-Couroyer"}, {"n": 64, "date": "2027-01-15", "d": "8h30", "f": "9h30", "c": "BTAGO1 + BTAGO2", "m": "Français", "p": "Minardi"}, {"n": 65, "date": "2027-01-15", "d": "9h30", "f": "10h30", "c": "C1HORT", "m": "Français-histoire-géo", "p": "Barrel"}, {"n": 66, "date": "2027-01-15", "d": "9h30", "f": "10h30", "c": "C2HORT", "m": "PSE", "p": "toi"}, {"n": 67, "date": "2027-01-15", "d": "9h30", "f": "10h30", "c": "C1VAN + C2VAN", "m": "Français-histoire-géo", "p": "Milleret"}, {"n": 68, "date": "2027-01-15", "d": "10h30", "f": "11h30", "c": "C1HORT", "m": "Maths-sciences", "p": "Langlais"}, {"n": 69, "date": "2027-01-15", "d": "10h30", "f": "11h30", "c": "C2HORT", "m": "Anglais", "p": "Bourgey"}, {"n": 70, "date": "2027-01-15", "d": "10h30", "f": "11h30", "c": "C1CAN", "m": "Français-histoire-géo", "p": "Milleret"}, {"n": 71, "date": "2027-01-15", "d": "11h30", "f": "12h30", "c": "C1HORT", "m": "PSE", "p": "toi"}];
+const P = {"mqmnldqq6m": {"civ": "M.", "nom": "Bourgey", "c": [2, 8, 14, 22, 23, 32, 37, 43, 49, 60, 69]}, "6uy6dm849p": {"civ": "M.", "nom": "Giacometti", "c": [0, 1, 15, 19, 35, 36, 51, 55, 59]}, "28d4871bg8": {"civ": "M.", "nom": "Barrel", "c": [7, 10, 25, 28, 42, 45, 62, 65]}, "llj37p3n1t": {"civ": "Mme", "nom": "Bertrand", "c": [5, 12, 21, 40, 47, 52, 57]}, "h1htsci5cc": {"civ": "Mme", "nom": "Minardi", "c": [13, 20, 27, 48, 58, 64]}, "35wc3dc20m": {"civ": "Mme", "nom": "Subero-Couroyer", "c": [3, 26, 38, 63]}, "y3zmkl9guh": {"civ": "Mme", "nom": "Seger", "c": [6, 11, 41, 46]}, "v3vtkpimlx": {"civ": "M.", "nom": "Milleret", "c": [30, 33, 67, 70]}, "vc86vl8szi": {"civ": "Mme", "nom": "Langlais", "c": [18, 31, 68]}, "70fytscohl": {"civ": "M.", "nom": "Sebert", "c": [16, 53]}, "1w858qcbda": {"civ": "Mme", "nom": "Seguin", "c": [24, 61]}, "hj0o1egbv5": {"civ": "Mme", "nom": "Pedrot", "c": [50, 56]}, "ku4c44hxuv": {"civ": "", "nom": "ESSAI (Brahim)", "c": [2, 8], "essai": true}};
+let FS = null, db = null, erreurFS = null;
+try {
+  FS = window.__FIRESTORE_SHIM__ || await import('https://www.gstatic.com/firebasejs/10.8.1/firebase-firestore.js');
+  let app = null;
+  if (!window.__FIRESTORE_SHIM__) { const { initializeApp } = await import('https://www.gstatic.com/firebasejs/10.8.1/firebase-app.js'); app = initializeApp(firebaseConfig, 'accueil-eleve'); }
+  db = FS.getFirestore(app);
+} catch (e) { erreurFS = e; }
+const esc = v => String(v ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const nettoie = (v, max) => String(v ?? '').replace(/[\u0000-\u001f\u007f]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, max);
+const avecDelai = (p, ms) => { let t; return Promise.race([p, new Promise((_, rej) => { t = setTimeout(() => rej(Object.assign(new Error('délai'), { code: 'delai' })), ms); })]).finally(() => clearTimeout(t)); };
+const nouvelId = () => { const a = 'abcdefghijklmnopqrstuvwxyz0123456789', r = crypto.getRandomValues(new Uint8Array(8)); return 'reponse_' + Date.now().toString(36) + [...r].map(x => a[x % 36]).join(''); };
+const jourLong = iso => new Date(iso + 'T12:00:00').toLocaleDateString('fr-FR', { weekday: 'long', day: 'numeric', month: 'long' });
+const CODE = new URLSearchParams(location.search).get('p') || '';
+const prof = Object.prototype.hasOwnProperty.call(P, CODE) ? P[CODE] : null;
+const mes = prof ? prof.c.map(n => C[n]) : [];
+const K = 'accueil-eleve-' + DEMANDE + '-' + CODE;
+const S = { rep: {}, mot: '', envoi: '', envoye: false, deja: false };
+try { const g = JSON.parse(localStorage.getItem(K) || 'null'); if (g) { S.rep = g.rep || {}; S.mot = g.mot || ''; S.deja = true; } } catch (_) { }
+const app$ = document.getElementById('app');
+function rendre(focus){
+  if (!prof){ app$.innerHTML = '<h1>Lien incomplet</h1><p class="intro">Ce lien ne correspond à aucune demande. Ouvrez le lien reçu par mail, ou demandez-le à Brahim MECHERI.</p>'; return; }
+  const nom = `${prof.civ} ${prof.nom}`;
+  if (S.envoye){ app$.innerHTML = `<div class="carte ok"><div class="big" aria-hidden="true">✅</div><h1 id="ok" tabindex="-1">Merci !</h1><p class="intro">Votre réponse est enregistrée. Brahim MECHERI composera l’emploi du temps de l’élève à partir des réponses et vous préviendra des créneaux retenus.</p><button class="envoi" data-a="modifier">Modifier ma réponse</button></div>`; document.getElementById('ok')?.focus(); return; }
+  const faits = mes.filter(c => S.rep[c.n]).length;
+  let h = `<h1>Bonjour ${esc(nom)},</h1><p class="intro">Pouvez-vous accueillir une élève dans votre classe sur certains de vos cours du matin, du 4 au 15 janvier ?</p>
+  ${S.deja ? '<div class="deja">Vous avez déjà répondu depuis cet appareil. Vous pouvez modifier votre réponse et la renvoyer : la dernière compte.</div>' : ''}
+  <div class="carte eleve"><div class="ic" aria-hidden="true">🎒</div><div><b>Une élève de 2de AGOrA (B2GATL2)</b><span>qui ne peut pas faire sa période de stage</span></div></div>
+  <div class="carte info"><ul><li><b>Une AESH</b> sera le plus souvent présente avec elle.</li><li>Sa présence <b>n’est pas garantie</b> à chaque créneau.</li><li>Elle est <b>sensible au bruit</b> : une place calme dans la salle l’aidera.</li></ul></div>
+  <p class="intro" style="margin:6px 4px 8px">Cochez seulement ce qui vous arrange : même un seul créneau, c’est déjà une aide.</p><div class="tout"><button data-a="tous">✔ Tous les créneaux conviennent</button></div>`;
+  let jp = '';
+  mes.forEach(c => { if (c.date !== jp){ h += `<h2 class="jour">${esc(jourLong(c.date))}</h2>`; jp = c.date; }
+    const r = S.rep[c.n] || '';
+    h += `<div class="cr ${r}" role="group" aria-label="${esc(jourLong(c.date) + ', ' + c.d + ' – ' + c.f + ', ' + c.m + ', ' + c.c)}"><div class="h">${esc(c.d)} – ${esc(c.f)} · ${esc(c.m)}</div><div class="d">${esc(c.c)}</div>
+      <div class="ch"><button class="o" data-a="rep" data-n="${c.n}" data-v="oui" aria-pressed="${r === 'oui'}">✔ Ce créneau convient</button><button class="n" data-a="rep" data-n="${c.n}" data-v="non" aria-pressed="${r === 'non'}">Ce créneau ne convient pas</button></div></div>`; });
+  h += `<div class="carte"><label for="mot" style="display:block;margin:0 0 6px;font-weight:600">Un mot (facultatif)</label><textarea id="mot" maxlength="300" placeholder="Par exemple : d’accord, sauf le jour du devoir">${esc(S.mot)}</textarea><p style="margin:6px 0 0;font-size:12.5px;color:#64748b">Aucun nom d’élève, s’il vous plaît.</p></div>
+  ${S.envoi && S.envoi !== 'encours' ? `<div class="msg" role="alert">${esc(S.envoi)}</div>` : ''}
+  <div class="barre"><div class="in"><span><b>${faits} / ${mes.length}</b> créneau${mes.length > 1 ? 'x' : ''} renseigné${mes.length > 1 ? 's' : ''}</span><button class="envoi" data-a="envoyer" ${S.envoi === 'encours' || !faits ? 'disabled' : ''}>${S.envoi === 'encours' ? 'Envoi…' : 'Envoyer'}</button></div></div>`;
+  app$.innerHTML = h;
+  if (focus) document.querySelector(focus)?.focus({ preventScroll: true });
+}
+async function envoyer(){
+  if (erreurFS || !db){ S.envoi = 'Pas de connexion au serveur : rechargez la page.'; return rendre(); }
+  const id = nouvelId(), mot = nettoie(S.mot, 300);
+  const doc = { id, type: 'reponse', annee: '2026-2027', epreuve: DEMANDE, prenom: CODE,
+    seances: mes.filter(c => S.rep[c.n]).map(c => ({ n: c.n, date: c.date, debut: c.d, fin: c.f, classe: c.c, matiere: c.m, dispo: S.rep[c.n] })),
+    commentaire: mot, creeLe: new Date().toISOString(), source: SOURCE };
+  S.envoi = 'encours'; rendre();
+  try {
+    await avecDelai(FS.setDoc(FS.doc(db, COL, id), doc), DELAI);
+    try { localStorage.setItem(K, JSON.stringify({ rep: S.rep, mot })); } catch (_) { }
+    S.envoi = ''; S.envoye = true; S.deja = true; rendre();
+  } catch (e) {
+    const t = `${e?.code || ''} ${e?.message || ''}`;
+    S.envoi = /permission|insufficient/i.test(t) ? 'Envoi pas encore autorisé : prévenez Brahim MECHERI.' : 'Pas de connexion au serveur : réessayez dans un instant.';
+    rendre();
+  }
+}
+app$.addEventListener('click', ev => {
+  const b = ev.target.closest('[data-a]'); if (!b) return;
+  const a = b.dataset.a;
+  if (a === 'rep'){ S.rep[+b.dataset.n] = b.dataset.v; rendre(`[data-n="${b.dataset.n}"][data-v="${b.dataset.v}"]`); }
+  else if (a === 'tous'){ mes.forEach(c => S.rep[c.n] = 'oui'); rendre('[data-a="tous"]'); }
+  else if (a === 'envoyer') envoyer();
+  else if (a === 'modifier'){ S.envoye = false; rendre(); }
+});
+app$.addEventListener('input', ev => { if (ev.target.id === 'mot') S.mot = ev.target.value; });
+rendre();
+</script>
+</body>
+</html>
